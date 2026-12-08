@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Обо мне — Next Stop: New York</title>
+  <meta name="description" content="Гюльали Асадуллаев о курсе вёрстки, своих работах и планах на Нью-Йорк.">
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800;900&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <!-- Шапка -->
+  <header class="header">
+    <div class="container header__inner">
+      <div class="brand">
+        <a class="logo" href="../index.html" aria-label="На главную">
+          <span class="logo__mark" aria-hidden="true"><span class="logo__tower"></span></span>
+        </a>
+        <span class="logo__text">
+          <span class="logo__small">Next stop</span>
+          <span class="logo__big">New York</span>
+        </span>
+      </div>
+
+      <nav class="nav" aria-label="Основное меню">
+        <ul class="nav__list nav__desktop">
+          <li><a class="nav__link" href="../index.html">Главная</a></li>
+          <li><a class="nav__link" href="boroughs.html">Пять боро</a></li>
+          <li><a class="nav__link" href="../index.html#works">Работы</a></li>
+        </ul>
+        <details class="nav__more nav__more--current">
+          <summary class="burger">
+            <span class="burger__line" aria-hidden="true"></span>
+            <span class="nav__desktop">Ещё</span>
+            <span class="nav__mobile">Меню</span>
+          </summary>
+          <ul class="nav__list nav__panel">
+            <li class="nav__mobile"><a class="nav__link" href="../index.html">Главная</a></li>
+            <li class="nav__mobile"><a class="nav__link" href="boroughs.html">Пять боро</a></li>
+            <li class="nav__mobile"><a class="nav__link" href="../index.html#works">Работы</a></li>
+            <li><a class="nav__link" href="task-2.html">CSS-рисунок</a></li>
+            <li><a class="nav__link" href="task-3.html">Flexbox-ролик</a></li>
+            <li><a class="nav__link" href="task-5.html">DOM-тест</a></li>
+            <li><a class="nav__link" href="task-6.html">Слова</a></li>
+            <li><a class="nav__link" href="about.html" aria-current="page">Обо мне</a></li>
+            <li><a class="nav__link" href="credits.html">Источники фото</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <img class="page-hero__bg" src="../img/photos/grand-central-1600.webp" srcset="../img/photos/grand-central-960.webp 960w, ../img/photos/grand-central-1600.webp 1600w" sizes="100vw" fetchpriority="high" alt="Главный зал Центрального вокзала Нью-Йорка с арочными окнами" width="1600" height="1067">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+          <ol>
+            <li><a href="../index.html">Главная</a></li>
+            <li>Обо мне</li>
+          </ol>
+        </nav>
+        <div class="page-hero__title-row">
+          <span class="bullet bullet--blue bullet--lg" aria-hidden="true">A</span>
+          <h1 class="page-hero__title">Обо мне</h1>
+        </div>
+        <p class="page-hero__lead">Меня зовут Гюльали Асадуллаев. Я учусь вёрстке, собираю портфолио и хочу однажды переехать в Нью-Йорк.</p>
+        <ul class="tags">
+          <li>Вёрстка и веб-разработка</li>
+          <li>Учебный проект</li>
+          <li>Цель: Нью-Йорк</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="container page-layout">
+      <aside class="toc" aria-label="Содержание">
+        <p class="eyebrow">Содержание</p>
+        <ul class="toc__list">
+          <li><a class="toc__link" href="#hello">Как появился сайт</a></li>
+          <li><a class="toc__link" href="#why">Почему Нью-Йорк</a></li>
+          <li><a class="toc__link" href="#route">Мой маршрут</a></li>
+          <li><a class="toc__link" href="#first-day">Первый день в городе</a></li>
+        </ul>
+      </aside>
+
+      <article class="article">
+        <section id="hello">
+          <h2>Как появился сайт</h2>
+          <figure class="figure figure--right">
+            <img src="../img/photos/subway-960.webp" srcset="../img/photos/subway-480.webp 480w, ../img/photos/subway-960.webp 960w" sizes="(max-width: 640px) 92vw, 360px" alt="Пассажиры на платформе нью-йоркского метро, мимо проносится поезд" width="960" height="720" loading="lazy">
+            <figcaption>Нью-йоркское метро. Хочу однажды прокатиться по каждой его линии.</figcaption>
+          </figure>
+          <p>На курсе нужно было сделать сайт, куда можно будет добавлять задания. Я давно читаю про районы Нью-Йорка и разглядываю карту метро, поэтому для главной страницы нарисовал панораму города. Четыре здания на ней работают как ссылки на мои задания.</p>
+          <p>Мне в вёрстке нравится сразу видеть результат. Например, у стрекозы из второго задания четыре крыла. Сначала я задал крыльям форму, потом развернул каждое на свой угол. В третьем задании я разобрался, как переключать сцены и раскладывать их содержимое с помощью Flexbox.</p>
+          <p>В последних двух заданиях я подключил JavaScript. В тесте скрипт собирает карточки вопросов и считает ответы. В задании «Слова» он разбирает введённую строку, сортирует элементы и переносит карточки между блоками. Все задания собраны в <a href="../index.html#works">разделе работ</a>. Туда же я смогу добавить курсовую.</p>
+        </section>
+
+        <section id="why">
+          <h2>Почему Нью-Йорк</h2>
+          <p>Мне интересно увидеть, как выглядит обычный день в городе, который я пока знаю по фильмам, фотографиям и картам. Хочется проехать на метро из одного боро в другое, выйти у незнакомой станции и пройтись по улицам. В Куинсе у меня в списке набережная Лонг-Айленд-Сити. В Бруклине первым делом пошёл бы к мостам.</p>
+          <p>Думаю о Нью-Йорке и как о месте, где хотелось бы работать разработчиком. Пока моя задача — набраться опыта, подтянуть английский и понять, какие команды и проекты мне подходят.</p>
+          <figure class="figure figure--wide">
+            <img src="../img/photos/skyline-night-1600.webp" srcset="../img/photos/skyline-night-960.webp 960w, ../img/photos/skyline-night-1600.webp 1600w" sizes="(max-width: 848px) 92vw, 780px" alt="Панорама ночного Мидтауна Манхэттена" width="1600" height="443" loading="lazy">
+            <figcaption>Ночной Мидтаун. Его название у меня ассоциируется ещё и со школой Питера Паркера.</figcaption>
+          </figure>
+        </section>
+
+        <section id="route">
+          <h2>Мой маршрут</h2>
+          <p>План подготовки к переезду я оформил как схему метро. Сейчас моя остановка — портфолио.</p>
+          <ol class="route">
+            <li class="route__stop">
+              <h3 class="route__title">Первые проекты</h3>
+              <p class="route__text">Первые научные статьи, основы программирования и проекты для себя.</p>
+            </li>
+            <li class="route__stop route__stop--next route__stop--current">
+              <h3 class="route__title">Портфолио <span class="route__here">Вы здесь</span></h3>
+              <p class="route__text">Собрать работы в одном месте, описать свой вклад и начать смотреть вакансии.</p>
+            </li>
+            <li class="route__stop route__stop--next">
+              <h3 class="route__title">Бюджет и портфолио</h3>
+              <p class="route__text">Прикинуть расходы на переезд и добавить в портфолио работы, о которых смогу рассказать на собеседовании.</p>
+            </li>
+            <li class="route__stop route__stop--next">
+              <h3 class="route__title">Английский</h3>
+              <p class="route__text">Подтянуть язык до уровня, на котором можно свободно проходить собеседования и работать в команде.</p>
+            </li>
+            <li class="route__stop route__stop--next">
+              <h3 class="route__title">Первая работа</h3>
+              <p class="route__text">Поработать в команде и получить опыт на проектах с реальными пользователями.</p>
+            </li>
+            <li class="route__stop route__stop--next route__stop--final">
+              <h3 class="route__title">Конечная: Нью-Йорк</h3>
+              <p class="route__text">Работа, виза и квартира — желательно в Бруклине, с видом на мосты.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section id="first-day">
+          <h2>Что сделать в первый день</h2>
+          <p>Места и дела, с которых я хотел бы начать знакомство с городом.</p>
+          <ol>
+            <li>Пройти по Бруклинскому мосту на закате — из Бруклина в сторону Манхэттена, чтобы небоскрёбы были впереди.</li>
+            <li>Прокатиться на бесплатном пароме до Статен-Айленда и посмотреть на Статую Свободы с воды.</li>
+            <li>Зайти на Центральный вокзал и найти «шепчущую галерею», где слышно шёпот с другого конца арки.</li>
+            <li>Съесть кусок нью-йоркской пиццы и бейгл с крем-чизом.</li>
+            <li>Подняться на Эмпайр-Стейт Билдинг и найти глазами все здания с моей панорамы.</li>
+          </ol>
+          <div class="gallery">
+            <figure class="figure">
+              <img src="../img/photos/taxi-1280.webp" srcset="../img/photos/taxi-640.webp 640w, ../img/photos/taxi-1280.webp 1280w" sizes="(max-width: 640px) 92vw, 360px" alt="Жёлтое такси Нью-Йорка в движении ночью" width="1280" height="873" loading="lazy">
+              <figcaption>Жёлтое такси Ford Crown Victoria.</figcaption>
+            </figure>
+            <figure class="figure">
+              <img src="../img/photos/liberty-960.webp" srcset="../img/photos/liberty-480.webp 480w, ../img/photos/liberty-960.webp 960w" sizes="(max-width: 640px) 92vw, 360px" alt="Статуя Свободы на острове Свободы" width="960" height="720" loading="lazy">
+              <figcaption>Статуя Свободы на острове Свободы. Её видно с парома на Статен-Айленд.</figcaption>
+            </figure>
+          </div>
+        </section>
+      </article>
+    </div>
+
+    <nav class="container pager" aria-label="Соседние страницы">
+      <a class="pager__link" href="boroughs.html">
+        <span class="pager__label">← Предыдущая станция</span>
+        <span class="pager__title"><span class="bullet bullet--orange" aria-hidden="true">B</span>Пять боро</span>
+      </a>
+      <a class="pager__link pager__link--next" href="task-2.html">
+        <span class="pager__label">Следующая станция →</span>
+        <span class="pager__title"><span class="bullet" aria-hidden="true">2</span>CSS-рисунок</span>
+      </a>
+    </nav>
+  </main>
+
+  <a class="back-to-top" href="#top" hidden><span aria-hidden="true">↑</span> Наверх</a>
+
+  <!-- Подвал -->
+  <footer class="footer">
+    <div class="footer__checker" aria-hidden="true"></div>
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <div class="brand">
+          <a class="logo" href="../index.html" aria-label="На главную">
+            <span class="logo__mark" aria-hidden="true"><span class="logo__tower"></span></span>
+          </a>
+          <span class="logo__text">
+            <span class="logo__small">Next stop</span>
+            <span class="logo__big">New York</span>
+          </span>
+        </div>
+        <p class="footer__about">Мои работы с курса вёрстки.</p>
+      </div>
+
+      <nav aria-label="Разделы сайта">
+        <h2 class="footer__title">Разделы</h2>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="../index.html">Главная</a></li>
+          <li><a class="footer__link" href="boroughs.html">Пять боро</a></li>
+          <li><a class="footer__link" href="about.html">Обо мне</a></li>
+          <li><a class="footer__link" href="credits.html">Источники фото</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Работы">
+        <h2 class="footer__title">Работы</h2>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="task-2.html"><span class="bullet">2</span>CSS-рисунок</a></li>
+          <li><a class="footer__link" href="task-3.html"><span class="bullet">3</span>Flexbox-ролик</a></li>
+          <li><a class="footer__link" href="task-5.html"><span class="bullet bullet--purple">5</span>DOM-тест</a></li>
+          <li><a class="footer__link" href="task-6.html"><span class="bullet bullet--blue">6</span>Слова</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="container footer__bottom">
+      <p>© 2026 Гюльали Асадуллаев | Учебный проект по вёрстке</p>
+      <p>Фото: Wikimedia Commons, лицензии CC BY и CC BY-SA — <a href="credits.html">авторы и ссылки</a></p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

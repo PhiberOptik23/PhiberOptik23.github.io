@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DOM-тест</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <h1 class="title">Грамотность</h1>
+
+    <section id="finish" class="finish" hidden>
+      <p class="finish__text">Вопросы закончились!</p>
+      <p class="finish__stat" id="stat"></p>
+      <p class="finish__hint">Нажмите на вопрос, чтобы увидеть правильный ответ</p>
+      <button class="restart" id="restart" type="button">Пройти заново</button>
+    </section>
+
+    <section id="area" class="area" aria-live="polite"></section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

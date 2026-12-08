@@ -1,0 +1,709 @@
+/* =========================================================
+   Главная страница (лендинг)
+   ========================================================= */
+
+/* ---------- 1. Первый экран ---------- */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: var(--c-ink);
+}
+
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+/* левая половина «запотевшая», как на референсе */
+.hero__blur {
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: rgba(12, 14, 19, 0.3);
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(16px) brightness(0.8);
+  backdrop-filter: blur(16px) brightness(0.8);
+}
+
+/* затемнение снизу, чтобы текст читался */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+  background: linear-gradient(transparent, rgba(12, 14, 19, 0.75));
+  pointer-events: none;
+}
+
+.hero__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  min-height: max(640px, 100vh);
+  min-height: max(640px, 100svh);
+  padding-top: calc(var(--header-h) + 32px);
+  padding-bottom: 56px;
+}
+
+.hero__title {
+  grid-column: 1 / -1;
+  align-self: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* статичный шрифт: у вариативных контурные буквы показывают лишние линии */
+  font-family: "Archivo Black", var(--font-display);
+  font-size: clamp(80px, 15.5vw, 250px);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+/* «New» — контурные буквы, правый край на линии раздела */
+.hero__word--outline {
+  grid-column: 1;
+  justify-self: end;
+  margin-right: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.9);
+}
+
+/* «York» — сплошные «металлические» буквы во второй половине */
+.hero__word--solid {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  padding-right: 0.05em;
+  background: linear-gradient(180deg, #ffffff 25%, #c7ccd6 70%, #9aa1ae);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.35));
+}
+
+.hero__intro {
+  grid-column: 1;
+  align-self: end;
+  max-width: 440px;
+}
+
+.hero__kicker {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 700;
+}
+
+.hero__text {
+  margin: 14px 0 28px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hero__coords {
+  position: absolute;
+  right: 0;
+  bottom: 56px;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.75);
+  writing-mode: vertical-rl;
+}
+
+@media (max-width: 760px) {
+  .hero__blur {
+    inset: 0;
+    border: 0;
+    -webkit-backdrop-filter: blur(3px) brightness(0.7);
+    backdrop-filter: blur(3px) brightness(0.7);
+  }
+
+  .hero__inner,
+  .hero__title {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__word--outline,
+  .hero__word--solid {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .hero__word--solid {
+    grid-row: auto;
+  }
+
+  .hero__coords {
+    display: none;
+  }
+}
+
+/* ---------- 2. Почему Нью-Йорк ---------- */
+
+.intro__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: clamp(32px, 6vw, 80px);
+  align-items: start;
+}
+
+.intro__text p + p {
+  margin-top: 1em;
+}
+
+.intro__text .section__title {
+  max-width: 18ch;
+  margin-bottom: 32px;
+}
+
+/* фото внутри текста — текст обтекает его справа */
+.intro__figure {
+  float: right;
+  width: min(46%, 380px);
+  margin: 6px 0 20px 32px;
+}
+
+.intro__figure img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.intro__figure figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--c-muted);
+}
+
+.facts {
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+  display: grid;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--c-paper-2);
+}
+
+.facts__item {
+  padding: 22px 24px;
+  background: #fbf9f4;
+}
+
+.facts__num {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.facts__num span {
+  font-size: 0.5em;
+}
+
+.facts__label {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--c-muted);
+}
+
+@media (max-width: 900px) {
+  .intro__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .facts {
+    position: static;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .intro__figure {
+    float: none;
+    width: 100%;
+    margin: 0 0 20px;
+  }
+
+  .intro__figure img {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* ---------- 3. Пять боро ---------- */
+
+.boroughs__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 280px);
+  gap: 16px;
+}
+
+.borough {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 22px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  color: #fff;
+  text-decoration: none;
+  isolation: isolate;
+}
+
+.borough--big {
+  grid-column: span 2;
+  grid-row: span 2;
+  padding: 32px;
+}
+
+.borough__img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s;
+}
+
+.borough::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 25%, rgba(12, 14, 19, 0.55) 55%, rgba(12, 14, 19, 0.92));
+}
+
+.borough:hover .borough__img {
+  transform: scale(1.06);
+}
+
+.borough__name {
+  margin-top: 6px;
+  font-size: 26px;
+}
+
+.borough--big .borough__name {
+  font-size: clamp(32px, 4vw, 52px);
+}
+
+.borough__text {
+  max-width: 40ch;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.boroughs__more {
+  margin-top: 36px;
+}
+
+@media (max-width: 900px) {
+  .boroughs__grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: none;
+    grid-auto-rows: 240px;
+  }
+
+  .borough--big {
+    grid-row: span 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .boroughs__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .borough--big {
+    grid-column: auto;
+  }
+}
+
+/* ---------- 4. Город работ: панорама ---------- */
+
+.works {
+  padding-bottom: clamp(64px, 10vw, 120px);
+  color: var(--c-text-inv);
+  background: var(--c-ink);
+}
+
+.works__sky {
+  padding-top: clamp(64px, 10vw, 120px);
+  background: linear-gradient(180deg, #06080e 0%, #0c1324 40%, #1b2142 72%, #3a2a4c 100%);
+}
+
+.works__sky .section__head {
+  margin-bottom: 8px;
+}
+
+.skyline {
+  position: relative;
+}
+
+.skyline__scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.skyline__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.skyline__svg {
+  width: 100%;
+  min-width: 880px;
+  height: auto;
+  margin-inline: auto;
+}
+
+.skyline__hint {
+  display: none;
+  padding: 8px 0 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--c-muted-inv);
+}
+
+/* небо */
+.sky__stars {
+  fill: #fff;
+  opacity: 0.8;
+}
+
+.sky__star--blink {
+  animation: blink 3s ease-in-out infinite alternate;
+}
+
+.sky__moon {
+  fill: #f6edcf;
+}
+
+@keyframes blink {
+  to { opacity: 0.15; }
+}
+
+/* фоновые дома — не кликабельные */
+.city__fill {
+  fill: #141a27;
+}
+
+/* здание-ссылка */
+.bld {
+  cursor: pointer;
+  outline: none;
+}
+
+.bld__lift {
+  transition: transform 0.35s ease;
+}
+
+.bld__body {
+  fill: #1f2739;
+  transition: fill 0.3s;
+}
+
+.bld__accent {
+  fill: #27324a;
+  transition: fill 0.3s;
+}
+
+.bld__windows {
+  opacity: 0.35;
+  transition: opacity 0.35s;
+}
+
+.bld__glow {
+  opacity: 0.35;
+  transition: opacity 0.35s;
+}
+
+.bld__label text {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  fill: #dfe3ea;
+  stroke: #0a0d16;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  transition: fill 0.25s;
+}
+
+.bld__label .bld__bullet-text {
+  font-size: 14px;
+  font-weight: 700;
+  fill: #fff;
+  stroke: none;
+}
+
+.bld__leader {
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1;
+}
+
+.bld__reflect {
+  stroke: var(--c-yellow);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.12;
+  transition: opacity 0.35s;
+}
+
+.bld:hover .bld__lift,
+.bld:focus-visible .bld__lift {
+  transform: translateY(-8px);
+}
+
+.bld:hover .bld__body,
+.bld:focus-visible .bld__body {
+  fill: #2b3754;
+}
+
+.bld:hover .bld__accent,
+.bld:focus-visible .bld__accent {
+  fill: #3a4a6e;
+}
+
+.bld:hover .bld__windows,
+.bld:focus-visible .bld__windows,
+.bld:hover .bld__glow,
+.bld:focus-visible .bld__glow {
+  opacity: 1;
+}
+
+.bld:hover .bld__reflect,
+.bld:focus-visible .bld__reflect {
+  opacity: 0.5;
+}
+
+.bld:hover .bld__label text:not(.bld__bullet-text),
+.bld:focus-visible .bld__label text:not(.bld__bullet-text) {
+  fill: var(--c-yellow);
+}
+
+.bld:hover,
+.bld:focus-visible {
+  filter: drop-shadow(0 0 10px rgba(255, 199, 44, 0.35));
+}
+
+.bld:focus-visible .bld__body {
+  stroke: var(--c-yellow);
+  stroke-width: 2;
+}
+
+/* Статуя Свободы: патина вместо окон */
+.bld--liberty .bld__body {
+  fill: #23423f;
+}
+
+.bld--liberty:hover .bld__body,
+.bld--liberty:focus-visible .bld__body {
+  fill: #4fa391;
+}
+
+.bld__flame {
+  fill: var(--c-yellow);
+}
+
+/* мост: тросы */
+.bridge__cable {
+  fill: none;
+  stroke: #56607a;
+  stroke-width: 2;
+  transition: stroke 0.3s;
+}
+
+.bridge__hangers {
+  fill: none;
+  stroke: #3a4258;
+  stroke-width: 1;
+}
+
+.bridge__lights {
+  fill: var(--c-yellow);
+}
+
+.bld--bridge:hover .bridge__cable,
+.bld--bridge:focus-visible .bridge__cable {
+  stroke: #9aa6c4;
+}
+
+/* вода */
+.water__line {
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 1;
+}
+
+/* на устройствах без мыши окна сразу «горят» сильнее */
+@media (hover: none) {
+  .bld__windows {
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 900px) {
+  .skyline__hint {
+    display: block;
+  }
+}
+
+/* ---------- 5. Карточки работ ---------- */
+
+.works__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 48px;
+}
+
+.work-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-ink-2);
+  transition: border-color 0.25s, transform 0.25s;
+}
+
+.work-card:hover {
+  border-color: rgba(255, 199, 44, 0.6);
+  transform: translateY(-4px);
+}
+
+.work-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.work-card__preview {
+  width: 100%;
+  max-width: 300px;
+  margin: 18px auto 0;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+}
+
+.work-card__title {
+  margin-top: 22px;
+  font-size: 24px;
+}
+
+.work-card__link {
+  text-decoration: none;
+}
+
+/* вся карточка кликабельна */
+.work-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.work-card__text {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--c-muted-inv);
+}
+
+.work-card__meta {
+  margin-top: auto;
+  padding-top: 20px;
+  font-size: 13px;
+  color: var(--c-muted-inv);
+}
+
+.status {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.status--done {
+  background: rgba(0, 147, 60, 0.18);
+  color: #5fd38d;
+}
+
+@media (max-width: 900px) {
+  .works__list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- 6. Цитата ---------- */
+
+.quote {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(96px, 14vw, 180px);
+  color: var(--c-text-inv);
+  background: var(--c-ink);
+  isolation: isolate;
+}
+
+.quote__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quote::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(12, 14, 19, 0.92) 30%, rgba(12, 14, 19, 0.45));
+}
+
+.quote__text {
+  max-width: 17ch;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5.6vw, 72px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+/* жёлтая подсветка строк, как в NYC Go */
+.quote__mark {
+  padding: 0 0.12em;
+  background: var(--c-yellow);
+  color: var(--c-ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.quote__cite {
+  display: block;
+  margin-top: 28px;
+  font-size: 15px;
+  font-style: normal;
+  color: var(--c-muted-inv);
+}
+
+.quote__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 40px;
+}

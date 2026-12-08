@@ -1,0 +1,648 @@
+/* =========================================================
+   Next Stop: New York — общие стили для всех страниц
+   Гюльали Асадуллаев, 2026
+   ========================================================= */
+
+/* ---------- 1. Переменные ---------- */
+
+:root {
+  /* ночной город */
+  --c-ink: #0c0e13;
+  --c-ink-2: #141821;
+  --c-ink-3: #1e2431;
+  --c-line: rgba(255, 255, 255, 0.12);
+  --c-text-inv: #eef0f4;
+  --c-muted-inv: #9aa2b1;
+
+  /* «бумага» для светлых секций */
+  --c-paper: #f4f1ea;
+  --c-paper-2: #e8e2d4;
+  --c-text: #16181d;
+  --c-muted: #5f6674;
+
+  /* жёлтое такси */
+  --c-yellow: #ffc72c;
+  --c-yellow-2: #f2a900;
+  --nav-active-bg: var(--c-yellow);
+  --nav-active-text: var(--c-ink);
+
+  /* цвета линий нью-йоркского метро */
+  --line-red: #ee352e;
+  --line-green: #00933c;
+  --line-blue: #0039a6;
+  --line-orange: #ff6319;
+  --line-purple: #b933ad;
+  --line-gray: #808183;
+
+  --font-display: "Inter Tight", "Arial Narrow", Arial, sans-serif;
+  --font-body: "Inter", Arial, Helvetica, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+
+  --container: 1200px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 72px;
+  --logo-gap: clamp(16px, 2.5vw, 24px);
+  --radius: 14px;
+}
+
+/* ---------- 2. База ---------- */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--c-text);
+  background: var(--c-paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: var(--c-yellow);
+  color: var(--c-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--c-yellow);
+  outline-offset: 3px;
+}
+
+/* скрыть визуально, но оставить для скринридеров */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--c-yellow);
+  color: var(--c-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ---------- 3. Каркас ---------- */
+
+.container {
+  width: min(100% - 2 * var(--gutter), var(--container));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: clamp(64px, 10vw, 120px);
+}
+
+.section--dark {
+  background: var(--c-ink);
+  color: var(--c-text-inv);
+}
+
+.section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-bottom: clamp(32px, 5vw, 56px);
+}
+
+.section__title {
+  max-width: 16ch;
+  margin-top: 14px;
+  font-size: clamp(34px, 5.2vw, 64px);
+}
+
+.section__lead {
+  max-width: 40ch;
+  color: var(--c-muted);
+}
+
+.section--dark .section__lead {
+  color: var(--c-muted-inv);
+}
+
+/* надпись над заголовком с жёлтой чертой */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 2px;
+  background: var(--c-yellow);
+}
+
+.section--dark .eyebrow {
+  color: var(--c-muted-inv);
+}
+
+/* ---------- 4. Значок линии метро ---------- */
+
+.bullet {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: var(--line-red);
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.bullet--green  { background: var(--line-green); }
+.bullet--blue   { background: var(--line-blue); }
+.bullet--orange { background: var(--line-orange); }
+.bullet--purple { background: var(--line-purple); }
+.bullet--gray   { background: var(--line-gray); }
+.bullet--yellow { background: var(--c-yellow); color: var(--c-ink); }
+.bullet--lg     { font-size: 26px; }
+
+/* ---------- 5. Логотип (только CSS) ---------- */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--logo-gap);
+}
+
+.logo {
+  display: block;
+  flex: none;
+  border-radius: 50%;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* жёлтый круг, как значок линии метро */
+.logo__mark {
+  display: block;
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 38%, #ffe08a 0 30%, var(--c-yellow) 62%, var(--c-yellow-2) 100%);
+  box-shadow: 0 0 0 2px rgba(255, 199, 44, 0.25);
+  transition: box-shadow 0.3s;
+}
+
+/* соседние дома: слева и справа от небоскрёба */
+.logo__mark::before,
+.logo__mark::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  background: rgba(12, 14, 19, 0.55);
+}
+
+.logo__mark::before {
+  left: 8px;
+  width: 9px;
+  height: 17px;
+}
+
+.logo__mark::after {
+  right: 7px;
+  width: 10px;
+  height: 22px;
+  clip-path: polygon(0 100%, 0 22%, 30% 22%, 30% 0, 70% 0, 70% 22%, 100% 22%, 100% 100%);
+}
+
+/* Эмпайр-стейт-билдинг: ступенчатый силуэт через clip-path */
+.logo__tower {
+  position: absolute;
+  left: 50%;
+  bottom: -3px;  /* запас снизу, чтобы при подъёме не было щели */
+  z-index: 1;
+  width: 20px;
+  height: 39px;
+  background: var(--c-ink);
+  transform: translateX(-50%);
+  transition: transform 0.35s;
+  clip-path: polygon(
+    0 100%, 0 39%, 15% 39%, 15% 28%, 30% 28%, 30% 19%, 40% 19%, 40% 11%,
+    47% 11%, 50% 0, 53% 11%, 60% 11%, 60% 19%, 70% 19%, 70% 28%,
+    85% 28%, 85% 39%, 100% 39%, 100% 100%
+  );
+}
+
+/* при наведении в окнах загорается свет */
+.logo:hover .logo__tower,
+.logo:focus-visible .logo__tower {
+  transform: translateX(-50%) translateY(-2px);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 2px, var(--c-ink) 2px 4px),
+    repeating-linear-gradient(90deg, var(--c-ink) 0 2px, #ffe9a3 2px 3px);
+}
+
+.logo:hover .logo__mark,
+.logo:focus-visible .logo__mark {
+  box-shadow: 0 0 0 4px rgba(255, 199, 44, 0.35), 0 0 24px rgba(255, 199, 44, 0.35);
+}
+
+.logo__text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--font-display);
+  line-height: 1;
+}
+
+.logo__small {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--c-yellow);
+}
+
+.logo__big {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* ---------- 6. Шапка и меню ---------- */
+
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: var(--header-h);
+  color: var(--c-text-inv);
+  background: rgba(12, 14, 19, 0.88);
+  border-bottom: 1px solid var(--c-line);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 100%;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav__list {
+  display: flex;
+  gap: 4px;
+}
+
+.nav__link {
+  display: block;
+  padding: 8px clamp(8px, 1vw, 14px);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.nav__link:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.nav__link--section {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.nav__link[aria-current="page"] {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-text);
+  font-weight: 700;
+}
+
+.nav__more {
+  position: relative;
+}
+
+.burger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.burger::-webkit-details-marker {
+  display: none;
+}
+
+.burger:hover,
+.nav__more[open] > .burger {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.nav__more--current > .burger {
+  border-color: var(--nav-active-bg);
+}
+
+.burger__line {
+  position: relative;
+}
+
+.burger__line,
+.burger__line::before,
+.burger__line::after {
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  transition: transform 0.3s, background-color 0.3s;
+}
+
+.burger__line::before,
+.burger__line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.burger__line::before { transform: translateY(-5px); }
+.burger__line::after  { transform: translateY(5px); }
+
+.nav__more[open] .burger__line { background: transparent; }
+.nav__more[open] .burger__line::before { transform: rotate(45deg); }
+.nav__more[open] .burger__line::after  { transform: rotate(-45deg); }
+
+.nav__list.nav__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 248px;
+  max-height: calc(100vh - var(--header-h) - 8px);
+  max-height: calc(100dvh - var(--header-h) - 8px);
+  flex-direction: column;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-ink);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
+}
+
+.nav__panel .nav__link {
+  padding: 10px 14px;
+  white-space: normal;
+}
+
+.nav__mobile {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .nav__desktop {
+    display: none;
+  }
+
+  .nav__mobile {
+    display: revert;
+  }
+
+  .nav__more {
+    position: static;
+  }
+
+  .nav__list.nav__panel {
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: auto;
+    padding: 12px var(--gutter);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+
+  .nav__panel .nav__link {
+    padding-block: 12px;
+  }
+}
+
+/* ---------- 7. Кнопки и ссылки ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 26px;
+  border-radius: 999px;
+  background: var(--c-yellow);
+  color: var(--c-ink);
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.btn:hover {
+  background: #ffd659;
+  transform: translateY(-2px);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ссылка со стрелкой-линией, как «View All Trips ———→» */
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link-arrow::after {
+  content: "";
+  width: 120px;
+  height: 12px;
+  background:
+    linear-gradient(currentColor, currentColor) left center / calc(100% - 8px) 2px no-repeat,
+    conic-gradient(from -135deg at 100% 50%, currentColor 90deg, transparent 0) right center / 10px 12px no-repeat;
+  transition: width 0.3s;
+}
+
+.link-arrow:hover::after {
+  width: 160px;
+}
+
+/* ---------- 8. Подвал ---------- */
+
+.back-to-top {
+  position: fixed;
+  z-index: 90;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background: var(--c-ink);
+  color: var(--c-text-inv);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(12, 14, 19, 0.25);
+}
+
+.back-to-top[hidden] {
+  display: none;
+}
+
+.back-to-top:hover {
+  color: var(--c-yellow);
+}
+
+.footer {
+  background: var(--c-ink);
+  color: var(--c-muted-inv);
+  font-size: 15px;
+}
+
+/* «шашечки такси» */
+.footer__checker {
+  height: 24px;
+  background:
+    conic-gradient(var(--c-yellow) 25%, var(--c-ink) 0 50%, var(--c-yellow) 0 75%, var(--c-ink) 0)
+    0 0 / 24px 24px;
+}
+
+.footer__inner {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 40px;
+  padding-block: 56px 40px;
+}
+
+.footer__about {
+  max-width: 36ch;
+  margin-top: 18px;
+}
+
+.footer .brand {
+  color: var(--c-text-inv);
+}
+
+.footer__title {
+  margin-bottom: 14px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-text-inv);
+}
+
+.footer__list {
+  display: grid;
+  gap: 10px;
+}
+
+.footer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer__link:hover {
+  color: var(--c-yellow);
+}
+
+.footer__link .bullet {
+  font-size: 11px;
+}
+
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 20px 72px;
+  border-top: 1px solid var(--c-line);
+  font-size: 13px;
+}
+
+.footer__bottom a {
+  color: var(--c-text-inv);
+}
+
+@media (max-width: 760px) {
+  .footer__inner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footer__brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 400px) {
+  .footer__inner {
+    gap: 24px 16px;
+  }
+}

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Пять боро Нью-Йорка — Next Stop: New York</title>
+  <meta name="description" content="Манхэттен, Бруклин, Куинс, Бронкс и Статен-Айленд: из чего состоит Нью-Йорк.">
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800;900&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <!-- Шапка -->
+  <header class="header">
+    <div class="container header__inner">
+      <div class="brand">
+        <a class="logo" href="../index.html" aria-label="На главную">
+          <span class="logo__mark" aria-hidden="true"><span class="logo__tower"></span></span>
+        </a>
+        <span class="logo__text">
+          <span class="logo__small">Next stop</span>
+          <span class="logo__big">New York</span>
+        </span>
+      </div>
+
+      <nav class="nav" aria-label="Основное меню">
+        <ul class="nav__list nav__desktop">
+          <li><a class="nav__link" href="../index.html">Главная</a></li>
+          <li><a class="nav__link" href="boroughs.html" aria-current="page">Пять боро</a></li>
+          <li><a class="nav__link" href="../index.html#works">Работы</a></li>
+        </ul>
+        <details class="nav__more">
+          <summary class="burger">
+            <span class="burger__line" aria-hidden="true"></span>
+            <span class="nav__desktop">Ещё</span>
+            <span class="nav__mobile">Меню</span>
+          </summary>
+          <ul class="nav__list nav__panel">
+            <li class="nav__mobile"><a class="nav__link" href="../index.html">Главная</a></li>
+            <li class="nav__mobile"><a class="nav__link" href="boroughs.html" aria-current="page">Пять боро</a></li>
+            <li class="nav__mobile"><a class="nav__link" href="../index.html#works">Работы</a></li>
+            <li><a class="nav__link" href="task-2.html">CSS-рисунок</a></li>
+            <li><a class="nav__link" href="task-3.html">Flexbox-ролик</a></li>
+            <li><a class="nav__link" href="task-5.html">DOM-тест</a></li>
+            <li><a class="nav__link" href="task-6.html">Слова</a></li>
+            <li><a class="nav__link" href="about.html">Обо мне</a></li>
+            <li><a class="nav__link" href="credits.html">Источники фото</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <img class="page-hero__bg" src="../img/photos/skyline-blue-1600.webp" srcset="../img/photos/skyline-blue-960.webp 960w, ../img/photos/skyline-blue-1600.webp 1600w" sizes="100vw" fetchpriority="high" alt="Бруклинский мост и небоскрёбы Нижнего Манхэттена в синий час" width="1600" height="1067">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+          <ol>
+            <li><a href="../index.html">Главная</a></li>
+            <li>Пять боро</li>
+          </ol>
+        </nav>
+        <div class="page-hero__title-row">
+          <span class="bullet bullet--orange bullet--lg" aria-hidden="true">B</span>
+          <h1 class="page-hero__title">Пять боро Нью-Йорка</h1>
+        </div>
+        <p class="page-hero__lead">Как появились пять районов Нью-Йорка, что в них можно увидеть и как добраться из одного боро в другое.</p>
+        <ul class="tags">
+          <li>5 районов</li>
+          <li>8 фотографий</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="container page-layout">
+      <aside class="toc" aria-label="Содержание">
+        <p class="eyebrow">Содержание</p>
+        <ul class="toc__list">
+          <li><a class="toc__link" href="#city">Один город из пяти</a></li>
+          <li><a class="toc__link" href="#manhattan">Манхэттен</a></li>
+          <li><a class="toc__link" href="#brooklyn">Бруклин</a></li>
+          <li><a class="toc__link" href="#queens">Куинс</a></li>
+          <li><a class="toc__link" href="#bronx">Бронкс</a></li>
+          <li><a class="toc__link" href="#staten-island">Статен-Айленд</a></li>
+          <li><a class="toc__link" href="#transport">Как перемещаться</a></li>
+        </ul>
+      </aside>
+
+      <article class="article">
+        <section id="city">
+          <h2>Один город из пяти</h2>
+          <p>До 1898 года Нью-Йорком называли только Манхэттен и часть Бронкса. Бруклин был отдельным городом — одним из крупнейших в стране, — а Куинс и Статен-Айленд состояли из городков, ферм и деревень. 1 января 1898 года всё это объединили в Большой Нью-Йорк, и с тех пор город делится на пять боро.</p>
+          <p>На карте штата те же пять территорий обозначены как округа. У некоторых свои названия. Бруклин — это округ Кингс, Манхэттен — округ Нью-Йорк, а Статен-Айленд — округ Ричмонд.</p>
+
+          <div class="note">
+            <p class="note__title">Население по переписи 2020 года</p>
+            <dl class="note__list">
+              <div><dt class="note__num">2,74 млн</dt><dd class="note__label">Бруклин</dd></div>
+              <div><dt class="note__num">2,41 млн</dt><dd class="note__label">Куинс</dd></div>
+              <div><dt class="note__num">1,69 млн</dt><dd class="note__label">Манхэттен</dd></div>
+              <div><dt class="note__num">1,47 млн</dt><dd class="note__label">Бронкс</dd></div>
+              <div><dt class="note__num">0,5 млн</dt><dd class="note__label">Статен-Айленд</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section id="manhattan">
+          <h2><span class="bullet bullet--orange" aria-hidden="true">M</span>Манхэттен</h2>
+          <figure class="figure figure--right">
+            <img src="../img/photos/central-park-960.webp" srcset="../img/photos/central-park-480.webp 480w, ../img/photos/central-park-960.webp 960w" sizes="(max-width: 640px) 92vw, 360px" alt="Озеро в Центральном парке осенью, в воде отражаются деревья и небоскрёбы" width="960" height="640" loading="lazy">
+            <figcaption>Центральный парк в ноябре: жёлтые клёны и небоскрёбы Мидтауна в отражении озера.</figcaption>
+          </figure>
+          <p>Манхэттен — узкий остров между Гудзоном и Ист-Ривер. На юге находятся Уолл-стрит и деловой квартал, ближе к середине — Таймс-сквер и музей современного искусства MoMA. В Мидтауне удобно ориентироваться по номерам улиц. Они пересекают авеню, которые идут вдоль острова.</p>
+          <p>Центральный парк занимает 341 гектар. В нём есть озёра, лужайки и дорожки, по которым можно пройти с одной стороны острова на другую. На фотографии у воды видны жёлтые деревья и верхние этажи домов за парком.</p>
+          <p>Из небоскрёбов Мидтауна для панорамы сайта я выбрал два. В Эмпайр-стейт-билдинге можно открыть мой <a href="task-2.html">CSS-рисунок</a>, в Крайслер-билдинге — <a href="task-3.html">ролик на Flexbox</a>. На рисунке их легче всего различить по шпилям.</p>
+          <figure class="figure figure--left">
+            <img src="../img/photos/liberty-960.webp" srcset="../img/photos/liberty-480.webp 480w, ../img/photos/liberty-960.webp 960w" sizes="(max-width: 640px) 92vw, 360px" alt="Статуя Свободы на пьедестале на острове Свободы" width="960" height="720" loading="lazy">
+            <figcaption>Статуя Свободы — подарок Франции к столетию независимости США.</figcaption>
+          </figure>
+          <p>Формально к Манхэттену относится и остров Свободы, где с 1886 года стоит знаменитая статуя. Её создал скульптор Фредерик Огюст Бартольди, а внутренний металлический каркас рассчитал Гюстав Эйфель — тот самый, что позже построил башню в Париже. Высота статуи вместе с пьедесталом — 93 метра, и для миллионов иммигрантов, приплывавших в Нью-Йорк на кораблях, она была первым, что они видели в Америке.</p>
+        </section>
+
+        <section id="brooklyn">
+          <h2><span class="bullet bullet--orange" aria-hidden="true">B</span>Бруклин</h2>
+          <figure class="figure figure--left figure--portrait">
+            <img src="../img/photos/dumbo-900.webp" srcset="../img/photos/dumbo-480.webp 480w, ../img/photos/dumbo-900.webp 900w" sizes="(max-width: 640px) 92vw, 360px" alt="Манхэттенский мост между кирпичными домами на Вашингтон-стрит в районе DUMBO" width="900" height="1350" loading="lazy">
+            <figcaption>Вашингтон-стрит в районе DUMBO — самый фотографируемый вид Бруклина.</figcaption>
+          </figure>
+          <p>Бруклин — самый населённый из пяти боро. Здесь есть улицы с браунстоунами, домами из коричневого песчаника с высокими крыльцами, и бывшие заводские кварталы со студиями и кофейнями. Южнее, на Кони-Айленде, находятся пляж, колесо обозрения и старые деревянные американские горки.</p>
+          <p>Фотография сделана на Вашингтон-стрит в районе Дамбо. Название DUMBO расшифровывается как Down Under the Manhattan Bridge Overpass. Между бывшими складами виден Манхэттенский мост, а в проёме одной из его опор — Эмпайр-стейт-билдинг.</p>
+          <p>Из Бруклина в Манхэттен можно пройти пешком по Бруклинскому мосту, открытому в 1883 году. Я бы пошёл из Бруклина ближе к вечеру, чтобы небоскрёбы Манхэттена всё время были впереди.</p>
+        </section>
+
+        <section id="queens">
+          <h2><span class="bullet bullet--yellow" aria-hidden="true">Q</span>Куинс</h2>
+          <figure class="figure figure--right">
+            <img src="../img/photos/queens-960.webp" srcset="../img/photos/queens-480.webp 480w, ../img/photos/queens-960.webp 960w" sizes="(max-width: 640px) 92vw, 360px" alt="Набережная Лонг-Айленд-Сити: жилые башни и неоновая вывеска Pepsi-Cola" width="960" height="480" loading="lazy">
+            <figcaption>Лонг-Айленд-Сити: старые портовые краны и вывеска Pepsi-Cola на фоне новых башен.</figcaption>
+          </figure>
+          <p>Куинс — самый большой боро по площади и одно из самых многоязычных мест на планете: почти половина его жителей родилась за пределами США. За один день здесь можно пообедать в индийском квартале Джексон-Хайтс, выпить бабл-ти во Флашинге и поужинать в греческой таверне в Астории.</p>
+          <p>В Куинсе находятся оба главных аэропорта города — имени Джона Кеннеди и Ла-Гуардия, поэтому для большинства гостей Нью-Йорк начинается именно здесь. В парке Флашинг-Медоуз каждый год проходит теннисный US Open, а рядом стоит огромный стальной глобус Юнисфер, оставшийся от Всемирной выставки 1964 года.</p>
+          <p>На набережной Лонг-Айленд-Сити рядом с новыми жилыми домами остались портовые краны и красная вывеска Pepsi-Cola. С набережной через Ист-Ривер видны небоскрёбы Мидтауна.</p>
+        </section>
+
+        <section id="bronx">
+          <h2><span class="bullet bullet--green" aria-hidden="true">Bx</span>Бронкс</h2>
+          <figure class="figure figure--left">
+            <img src="../img/photos/bronx-960.webp" srcset="../img/photos/bronx-480.webp 480w, ../img/photos/bronx-960.webp 960w" sizes="(max-width: 640px) 92vw, 360px" alt="Фасад стадиона «Янки-стэдиум» в Бронксе на закате" width="960" height="640" loading="lazy">
+            <figcaption>«Янки-стэдиум» открылся в 2009 году напротив старого стадиона.</figcaption>
+          </figure>
+          <p>Бронкс — единственный боро, который находится на материке, а не на острове. Именно здесь 11 августа 1973 года на вечеринке в доме 1520 по Седжвик-авеню диджей Кул Херк растягивал барабанные брейки, переключаясь между двумя одинаковыми пластинками. Этот вечер считают днём рождения хип-хопа.</p>
+          <p>В Бронксе играют «Нью-Йорк Янкиз» — самая титулованная команда в истории бейсбола. Нынешний стадион открылся в 2009 году прямо через улицу от старого, который называли «Домом, который построил Рут» в честь легендарного Бейба Рута.</p>
+          <p>Для прогулки в Бронксе можно выбрать ботанический сад или зоопарк. Оба находятся у Бронкс-парка, восточнее стадиона. В ботаническом саду весной цветут азалии и сакуры.</p>
+        </section>
+
+        <section id="staten-island">
+          <h2><span class="bullet bullet--gray" aria-hidden="true">S</span>Статен-Айленд</h2>
+          <figure class="figure figure--right">
+            <img src="../img/photos/staten-ferry-960.webp" srcset="../img/photos/staten-ferry-480.webp 480w, ../img/photos/staten-ferry-960.webp 960w" sizes="(max-width: 640px) 92vw, 360px" alt="Оранжевый паром на Статен-Айленд в гавани, вдали Статуя Свободы" width="960" height="531" loading="lazy">
+            <figcaption>Паром ходит круглосуточно и бесплатно — и проплывает мимо Статуи Свободы.</figcaption>
+          </figure>
+          <p>До Статен-Айленда можно доехать на бесплатном пароме от южной оконечности Манхэттена. Поездка занимает примерно 25 минут. С палубы видны Статуя Свободы и небоскрёбы Манхэттена.</p>
+          <p>С Бруклином остров соединяет мост Верразано-Нарроуз. Когда его открыли в 1964 году, он был самым длинным подвесным мостом в мире. Каждый ноябрь именно с этого моста стартует Нью-Йоркский марафон, трасса которого проходит через все пять боро.</p>
+          <p>На месте бывшей свалки Фреш-Киллс запланирован большой парк. Этот участок находится на западе острова, вдали от паромного терминала.</p>
+        </section>
+
+        <section id="transport">
+          <h2>Как перемещаться между боро</h2>
+          <p>На метро можно доехать до Манхэттена, Бруклина, Куинса и Бронкса. У Статен-Айленда своя железная дорога. Из Манхэттена на остров ходит паром, а с Бруклином его соединяет мост Верразано-Нарроуз.</p>
+          <figure class="figure figure--wide">
+            <img src="../img/photos/skyline-night-1600.webp" srcset="../img/photos/skyline-night-960.webp 960w, ../img/photos/skyline-night-1600.webp 1600w" sizes="(max-width: 848px) 92vw, 780px" alt="Панорама ночного Мидтауна Манхэттена с другого берега Гудзона" width="1600" height="443" loading="lazy">
+            <figcaption>Ночной Мидтаун с берега Нью-Джерси: Эмпайр-стейт-билдинг в центре, справа — шпиль Крайслер-билдинг.</figcaption>
+          </figure>
+          <p>Для первого маршрута я бы выбрал две переправы за день. Утром можно перейти Бруклинский мост, а вечером сесть на паром в Нижнем Манхэттене. С моста хорошо виден город вблизи, с парома — вся линия берега.</p>
+        </section>
+      </article>
+    </div>
+
+    <nav class="container pager" aria-label="Соседние страницы">
+      <a class="pager__link" href="../index.html">
+        <span class="pager__label">← Предыдущая станция</span>
+        <span class="pager__title">Главная</span>
+      </a>
+      <a class="pager__link pager__link--next" href="about.html">
+        <span class="pager__label">Следующая станция →</span>
+        <span class="pager__title"><span class="bullet bullet--blue" aria-hidden="true">A</span>Обо мне</span>
+      </a>
+    </nav>
+  </main>
+
+  <a class="back-to-top" href="#top" hidden><span aria-hidden="true">↑</span> Наверх</a>
+
+  <!-- Подвал -->
+  <footer class="footer">
+    <div class="footer__checker" aria-hidden="true"></div>
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <div class="brand">
+          <a class="logo" href="../index.html" aria-label="На главную">
+            <span class="logo__mark" aria-hidden="true"><span class="logo__tower"></span></span>
+          </a>
+          <span class="logo__text">
+            <span class="logo__small">Next stop</span>
+            <span class="logo__big">New York</span>
+          </span>
+        </div>
+        <p class="footer__about">Мои работы с курса вёрстки.</p>
+      </div>
+
+      <nav aria-label="Разделы сайта">
+        <h2 class="footer__title">Разделы</h2>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="../index.html">Главная</a></li>
+          <li><a class="footer__link" href="boroughs.html">Пять боро</a></li>
+          <li><a class="footer__link" href="about.html">Обо мне</a></li>
+          <li><a class="footer__link" href="credits.html">Источники фото</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Работы">
+        <h2 class="footer__title">Работы</h2>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="task-2.html"><span class="bullet">2</span>CSS-рисунок</a></li>
+          <li><a class="footer__link" href="task-3.html"><span class="bullet">3</span>Flexbox-ролик</a></li>
+          <li><a class="footer__link" href="task-5.html"><span class="bullet bullet--purple">5</span>DOM-тест</a></li>
+          <li><a class="footer__link" href="task-6.html"><span class="bullet bullet--blue">6</span>Слова</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="container footer__bottom">
+      <p>© 2026 Гюльали Асадуллаев · Учебный проект по вёрстке</p>
+      <p>Фото: Wikimedia Commons, лицензии CC BY и CC BY-SA — <a href="credits.html">авторы и ссылки</a></p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

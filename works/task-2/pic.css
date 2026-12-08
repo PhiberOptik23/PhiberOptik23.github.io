@@ -1,0 +1,250 @@
+/* ---------- 1. Каркас страницы ---------- */
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f4f6f8;
+  color: #333;
+}
+
+.content {
+  max-width: 700px;
+  height: 700px;
+  margin: 24px auto;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #ddd;
+}
+
+.content__title {
+  font-size: 20px;
+  margin: 0 0 16px;
+}
+
+/* ---------- Рисунок: общее ---------- */
+.drawing {
+  position: relative;
+  width: 200px;          /* базовый размер */
+  height: 200px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  transform: scale(2); transform-origin: top left;
+}
+
+@media (max-width: 460px) {
+  .content {
+    height: auto;
+    margin: 0;
+    padding: 16px;
+  }
+
+  .drawing {
+    margin-inline: auto;
+    transform: none;
+  }
+}
+
+/* Розовая рамка по периметру */
+.drawing__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(45deg, #c01a86 0%, #e35fa4 45%, #f8c9dd 100%);
+}
+
+/* Канвас: небо */
+.drawing__canvas {
+  position: absolute;
+  top: 8px;              /* толщина рамки */
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  border: 3px solid #fff;            /* белая рамка */
+  overflow: hidden;                  /* обрез */
+  background: linear-gradient(180deg,
+              #2f6ad0 0%, #4f83dc 35%, #8fb1e8 70%, #d7e3f6 100%);
+}
+
+/* ---------- Облака ---------- */
+
+.canvas__cloud {
+  position: absolute;
+  left: 20px;
+  top: 6px;
+  width: 60px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%,
+              #ffffff 30%, #e6f0fb 55%, #a6c0ea 80%, #7fa3dd 100%);
+  z-index: 1;
+}
+
+.cloud__puff {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%,
+              #ffffff 30%, #e6f0fb 55%, #a6c0ea 80%, #7fa3dd 100%);
+}
+
+.cloud__puff--left {
+  left: 100px;
+  top: -9px;
+  width: 34px;
+  height: 26px;
+}
+
+.cloud__puff--right {
+  left: 82px;
+  top: -6px;
+  width: 28px;
+  height: 22px;
+}
+
+/* ---------- Стрекоза? ---------- */
+
+.canvas__dragonfly {
+  position: absolute;
+  left: 78px;
+  top: 25px;
+  width: 84px;
+  height: 78px;
+  z-index: 10;
+}
+
+/* Крылья: веером из одной точки (transform-origin: left center) */
+.dragonfly__wing {
+  position: absolute;
+  left: 30px;
+  top: 30px;
+  width: 34px;
+  height: 13px;
+  border-radius: 50%;
+  transform-origin: left center;
+  background: radial-gradient(ellipse at 50% 40%,
+              #aec4f8 0%, #7d9bf0 55%, #4d6cd8 100%);
+  z-index: 1;
+}
+
+.dragonfly__wing--1 { transform: rotate(-140deg); }
+.dragonfly__wing--2 { transform: rotate(-70deg); }
+.dragonfly__wing--3 { transform: rotate(10deg);  }
+.dragonfly__wing--4 { transform: rotate(80deg);  }
+
+/* Тело (наклон по диагонали) */
+.dragonfly__body {
+  position: absolute;
+  left: 10px;
+  top: 30px;
+  width: 46px;
+  height: 15px;
+  border-radius: 50%;
+  transform: rotate(-38deg);
+  background: radial-gradient(circle at 35% 30%,
+              #fbe89b 0%, #f3d43e 45%, #dcaf0e 80%, #b98a00 100%);
+  z-index: 2;
+}
+
+/* Голова с глазами */
+.dragonfly__head {
+  position: absolute;
+  left: 6px;
+  top: 44px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%,
+              #f0da78 0%, #d1a80f 60%, #9c7a00 100%);
+  z-index: 3;
+}
+
+.dragonfly__eye {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #262005;
+}
+
+.dragonfly__eye--left  { left: 3px; top: 6px; }
+.dragonfly__eye--right { left: 9px; top: 4px; }
+
+/* ---------- Грибы ---------- */
+
+.mushroom {
+  position: absolute;
+}
+
+/* Шляпка (купол): общая форма и градиент */
+.mushroom__cap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50% 50% 10% 10% / 100% 100% 12% 12%;
+  background: radial-gradient(ellipse at 50% 12%,
+              #e9cdc0 0%, #cba191 35%, #a3786c 65%, #7e584e 100%);
+  z-index: 2;
+}
+
+/* Ножка (форма конуса): общие форма и градиент */
+.mushroom__stem {
+  position: absolute;
+  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg,
+              #c9b49d 0%, #f2e8da 40%, #fffbf2 60%, #c2ab92 100%);
+  z-index: 1;
+}
+
+/* Большой гриб */
+.mushroom--big {
+  left: -2px;
+  top: 64px;
+  width: 72px;
+  height: 94px;
+  z-index: 3;
+}
+
+.mushroom--big .mushroom__cap  { width: 72px; height: 50px; }
+.mushroom--big .mushroom__stem { left: 21px; top: 44px; width: 30px; height: 50px; }
+
+/* Маленький гриб (с наклоном вправо) */
+.mushroom--small {
+  left: 48px;
+  top: 88px;
+  width: 54px;
+  height: 70px;
+  transform: rotate(16deg);
+  transform-origin: 50% 90%;
+  z-index: 4;
+}
+
+.mushroom--small .mushroom__cap  { width: 54px; height: 38px; }
+.mushroom--small .mushroom__stem { left: 16px; top: 32px; width: 22px; height: 38px; }
+
+/* ---------- Трава ---------- */
+
+.canvas__grass {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 58px;
+  z-index: 5;            /* трава должна быть поверх ножек грибов!!! */
+}
+
+/* Один зубец-треугольник с полосатой штриховкой */
+.grass__blade {
+  position: absolute;
+  bottom: 0;
+  width: 64px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: repeating-linear-gradient(124deg,
+              #04d604 0 5px, #009c00 5px 10px);
+}
+
+.grass__blade--1 { left: -14px; height: 49px; }
+.grass__blade--2 { left: 24px;  height: 53px; }
+.grass__blade--3 { left: 62px;  height: 49px; }
+.grass__blade--4 { left: 100px; height: 53px; }
+.grass__blade--5 { left: 138px; height: 45px; }

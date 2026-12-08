@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Задание 3. Flexbox-ролик — Next Stop: New York</title>
+  <meta name="description" content="Анимированный Flexbox-ролик 200×200 px: три сцены, которые меняются при наведении и нажатии.">
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800;900&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <!-- Шапка -->
+  <header class="header">
+    <div class="container header__inner">
+      <div class="brand">
+        <a class="logo" href="../index.html" aria-label="На главную">
+          <span class="logo__mark" aria-hidden="true"><span class="logo__tower"></span></span>
+        </a>
+        <span class="logo__text">
+          <span class="logo__small">Next stop</span>
+          <span class="logo__big">New York</span>
+        </span>
+      </div>
+
+      <nav class="nav" aria-label="Основное меню">
+        <ul class="nav__list nav__desktop">
+          <li><a class="nav__link" href="../index.html">Главная</a></li>
+          <li><a class="nav__link" href="boroughs.html">Пять боро</a></li>
+          <li><a class="nav__link nav__link--section" href="../index.html#works">Работы</a></li>
+        </ul>
+        <details class="nav__more nav__more--current">
+          <summary class="burger">
+            <span class="burger__line" aria-hidden="true"></span>
+            <span class="nav__desktop">Ещё</span>
+            <span class="nav__mobile">Меню</span>
+          </summary>
+          <ul class="nav__list nav__panel">
+            <li class="nav__mobile"><a class="nav__link" href="../index.html">Главная</a></li>
+            <li class="nav__mobile"><a class="nav__link" href="boroughs.html">Пять боро</a></li>
+            <li class="nav__mobile"><a class="nav__link nav__link--section" href="../index.html#works">Работы</a></li>
+            <li><a class="nav__link" href="task-2.html">CSS-рисунок</a></li>
+            <li><a class="nav__link" href="task-3.html" aria-current="page">Flexbox-ролик</a></li>
+            <li><a class="nav__link" href="task-5.html">DOM-тест</a></li>
+            <li><a class="nav__link" href="task-6.html">Слова</a></li>
+            <li><a class="nav__link" href="about.html">Обо мне</a></li>
+            <li><a class="nav__link" href="credits.html">Источники фото</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <img class="page-hero__bg page-hero__bg--top" src="../img/photos/chrysler-1100.webp" srcset="../img/photos/chrysler-700.webp 700w, ../img/photos/chrysler-1100.webp 1100w" sizes="100vw" fetchpriority="high" alt="Корона Крайслер-билдинг с треугольными окнами на фоне Манхэттена" width="1100" height="1467">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+          <ol>
+            <li><a href="../index.html">Главная</a></li>
+            <li><a href="../index.html#works">Работы</a></li>
+            <li>Задание 3</li>
+          </ol>
+        </nav>
+        <div class="page-hero__title-row">
+          <span class="bullet bullet--lg" aria-hidden="true">3</span>
+          <h1 class="page-hero__title">Flexbox-ролик</h1>
+        </div>
+        <p class="page-hero__lead">Анимированный компонент 200×200 пикселей: три сцены, которые сменяют друг друга при наведении и нажатии мыши. Вариант 4 — Илон Маск и ракета.</p>
+        <ul class="tags">
+          <li>Задание 3</li>
+          <li>Вариант 4</li>
+          <li>Октябрь 2026</li>
+          <li>Flexbox + анимации</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="container page-layout">
+      <aside class="toc" aria-label="Содержание">
+        <p class="eyebrow">Содержание</p>
+        <ul class="toc__list">
+          <li><a class="toc__link" href="#task">Задача</a></li>
+          <li><a class="toc__link" href="#states">Три состояния</a></li>
+          <li><a class="toc__link" href="#demo">Живая демонстрация</a></li>
+          <li><a class="toc__link" href="#switch">Смена сцен</a></li>
+          <li><a class="toc__link" href="#flex">Раскладка на Flexbox</a></li>
+          <li><a class="toc__link" href="#spiral">Полёт по спирали</a></li>
+          <li><a class="toc__link" href="#skills">Что я теперь умею</a></li>
+        </ul>
+      </aside>
+
+      <article class="article">
+        <section id="task">
+          <h2>Задача</h2>
+          <p>По заданию я собрал ролик размером 200 × 200 пикселей. Изображения ракеты и Маска прилагались к заданию. Раскладку сцен я сделал на Flexbox, а переключение и анимации — в CSS.</p>
+          <p>В моём, четвёртом, варианте сценарий такой:</p>
+          <ul>
+            <li><strong>в покое</strong> Маск с маракасами и ракета качаются туда-сюда;</li>
+            <li><strong>при наведении</strong> они исчезают, появляются один Маск и отдельная ракета, а если навести курсор на ракету, она полетит по спирали;</li>
+            <li><strong>при нажатии</strong> появляется новый Маск и машет пальцем;</li>
+            <li>в последнем состоянии весь ролик слегка трясётся вправо-влево.</li>
+          </ul>
+        </section>
+
+        <section id="states">
+          <h2>Три состояния</h2>
+          <p>Каждый скриншот увеличен вдвое, чтобы можно было сравнить детали трёх сцен.</p>
+          <div class="states">
+            <figure class="figure">
+              <img src="../img/works/task-3-static.jpg" alt="Сцена в покое: Маск с маракасами и ракета на фоне сине-зелёного градиента" width="400" height="400" loading="lazy">
+              <figcaption><span class="bullet bullet--green" aria-hidden="true">1</span>В покое: оба героя танцуют.</figcaption>
+            </figure>
+            <figure class="figure">
+              <img src="../img/works/task-3-hover.jpg" alt="Сцена при наведении: ракета в чёрном квадрате, Маск закрывает лицо рукой и надпись «Как тебе такое?»" width="400" height="400" loading="lazy">
+              <figcaption><span class="bullet bullet--green" aria-hidden="true">2</span>Наведение: «Как тебе такое?»</figcaption>
+            </figure>
+            <figure class="figure">
+              <img src="../img/works/task-3-press.jpg" alt="Сцена при нажатии: Маск в пиджаке показывает пальцем и вертикальная надпись «Меня не удивишь!»" width="400" height="400" loading="lazy">
+              <figcaption><span class="bullet bullet--green" aria-hidden="true">3</span>Нажатие: «Меня не удивишь!»</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="demo">
+          <h2>Живая демонстрация</h2>
+          <p>Наведите курсор на ролик, затем на ракету. Чтобы перейти к третьей сцене, зажмите кнопку мыши внутри ролика.</p>
+          <div class="demo">
+            <div class="demo__bar" aria-hidden="true">
+              <span class="demo__dot"></span>
+              <span class="demo__dot"></span>
+              <span class="demo__dot"></span>
+              <span class="demo__url">works/task-3/index.html</span>
+            </div>
+            <iframe class="demo__frame" src="../works/task-3/index.html" title="Задание 3: Flexbox-ролик" loading="lazy"></iframe>
+          </div>
+          <p class="demo__hint">Можно также <a href="../works/task-3/index.html" target="_blank" rel="noopener">открыть ролик в новой вкладке</a>.</p>
+        </section>
+
+        <section id="switch">
+          <h2>Смена сцен</h2>
+          <p>У каждой сцены свой класс: <code>scene--dance</code>, <code>scene--hover</code> и <code>scene--press</code>. Сначала видна первая сцена. При <code>:hover</code> открывается вторая, при <code>:active</code> — третья.</p>
+          <pre class="code"><code><span class="code__s">.clip__scene</span> {
+  <span class="code__p">flex</span>: <span class="code__v">1 1 100%</span>;
+  <span class="code__p">display</span>: <span class="code__v">none</span>;
+}
+
+<span class="code__s">.scene--dance</span> { <span class="code__p">display</span>: <span class="code__v">flex</span>; }
+
+<span class="code__c">/* навели мышь — танец пропадает, появляется вторая сцена */</span>
+<span class="code__s">.clip:hover .scene--dance</span>,
+<span class="code__s">.clip:active .scene--dance</span> { <span class="code__p">display</span>: <span class="code__v">none</span>; }
+<span class="code__s">.clip:hover .scene--hover</span> { <span class="code__p">display</span>: <span class="code__v">flex</span>; }
+
+<span class="code__c">/* зажали кнопку — показываем третью */</span>
+<span class="code__s">.clip:active .scene--hover</span> { <span class="code__p">display</span>: <span class="code__v">none</span>; }
+<span class="code__s">.clip:active .scene--press</span> { <span class="code__p">display</span>: <span class="code__v">flex</span>; }</code></pre>
+          <p>В каждой сцене элементы появляются с короткой анимацией. Свойство <code>animation-fill-mode: backwards</code> удерживает их в начальном состоянии, пока не закончится задержка перед стартом.</p>
+        </section>
+
+        <section id="flex">
+          <h2>Раскладка на Flexbox</h2>
+          <p>Каждая сцена — flex-контейнер, но с разными настройками. В первой оба героя прижаты к низу и стоят по центру. Во второй элементы переносятся на новую строку: ракета и Маск стоят рядом, а подпись благодаря <code>flex: 0 0 100%</code> занимает всю ширину и уходит вниз. В третьей подпись повёрнута вертикально через <code>writing-mode</code>, и Маск оказывается справа от неё.</p>
+          <pre class="code"><code><span class="code__s">.scene--dance</span> {
+  <span class="code__p">justify-content</span>: <span class="code__v">center</span>;
+  <span class="code__p">align-items</span>: <span class="code__v">flex-end</span>;
+}
+
+<span class="code__s">.scene--hover</span> {
+  <span class="code__p">flex-flow</span>: <span class="code__v">row wrap</span>;
+  <span class="code__p">align-content</span>: <span class="code__v">space-between</span>;
+}
+
+<span class="code__s">.scene--hover .scene__caption</span> {
+  <span class="code__p">flex</span>: <span class="code__v">0 0 100%</span>;  <span class="code__c">/* подпись на всю строку */</span>
+  <span class="code__p">text-align</span>: <span class="code__v">center</span>;
+}
+
+<span class="code__s">.scene__caption--vertical</span> {
+  <span class="code__p">writing-mode</span>: <span class="code__v">vertical-rl</span>;
+  <span class="code__p">transform</span>: <span class="code__v">rotate(180deg)</span>;
+}</code></pre>
+        </section>
+
+        <section id="spiral">
+          <h2>Полёт по спирали</h2>
+          <p>Самая сложная часть — траектория ракеты. Для неё используется свойство <code>offset-path</code>: ему передаётся кривая в том же формате, что и у SVG-путей, а анимация двигает ракету вдоль этой кривой, меняя <code>offset-distance</code> от 0 до 100%. Свойство <code>offset-rotate: auto</code> поворачивает ракету носом по направлению движения, а уменьшение и исчезновение в конце создают ощущение, что она улетает вглубь кадра.</p>
+          <pre class="code"><code><span class="code__s">.scene__rocket</span> {
+  <span class="code__p">offset-path</span>: <span class="code__v">path("M30 30 C42 16 60 6 80 3 C100 0 120 4 135 13 …")</span>;
+  <span class="code__p">offset-rotate</span>: <span class="code__v">auto 45deg</span>;
+}
+
+<span class="code__s">.scene__rocket-zone:hover .scene__rocket</span> {
+  <span class="code__p">animation</span>: <span class="code__v">spiral 4s linear infinite</span>;
+}
+
+<span class="code__s">@keyframes spiral</span> {
+  <span class="code__v">0%</span>   { <span class="code__p">offset-distance</span>: <span class="code__v">0%</span>;   <span class="code__p">transform</span>: <span class="code__v">scale(1)</span>;    <span class="code__p">opacity</span>: <span class="code__v">1</span>; }
+  <span class="code__v">85%</span>  { <span class="code__p">opacity</span>: <span class="code__v">1</span>; }
+  <span class="code__v">100%</span> { <span class="code__p">offset-distance</span>: <span class="code__v">100%</span>; <span class="code__p">transform</span>: <span class="code__v">scale(0.35)</span>; <span class="code__p">opacity</span>: <span class="code__v">0</span>; }
+}</code></pre>
+          <p>Тряска в последнем состоянии сделана так же просто: пока кнопка мыши зажата, на ролик действует анимация <code>shake</code>, которая сдвигает его на пару пикселей влево и вправо. А палец Маска покачивается за счёт <code>transform-origin</code>, перенесённого к основанию кисти.</p>
+        </section>
+
+        <section id="skills">
+          <h2>Что я теперь умею</h2>
+          <ul>
+            <li>раскладывать элементы с помощью <code>justify-content</code>, <code>align-items</code>, <code>align-content</code> и переноса строк;</li>
+            <li>управлять размером flex-элементов через сокращённое свойство <code>flex</code>;</li>
+            <li>переключать состояния компонента одними псевдоклассами <code>:hover</code> и <code>:active</code>, без JavaScript;</li>
+            <li>писать анимации через <code>@keyframes</code> и управлять их запуском и заполнением;</li>
+            <li>двигать элемент по произвольной кривой с помощью <code>offset-path</code>;</li>
+            <li>поворачивать текст свойством <code>writing-mode</code>.</li>
+          </ul>
+        </section>
+      </article>
+    </div>
+
+    <nav class="container pager" aria-label="Соседние работы">
+      <a class="pager__link" href="task-2.html">
+        <span class="pager__label">← Предыдущая станция</span>
+        <span class="pager__title"><span class="bullet" aria-hidden="true">2</span>CSS-рисунок</span>
+      </a>
+      <a class="pager__link pager__link--next" href="task-5.html">
+        <span class="pager__label">Следующая работа →</span>
+        <span class="pager__title"><span class="bullet bullet--purple" aria-hidden="true">5</span>DOM-тест</span>
+      </a>
+    </nav>
+  </main>
+
+  <a class="back-to-top" href="#top" hidden><span aria-hidden="true">↑</span> Наверх</a>
+
+  <!-- Подвал -->
+  <footer class="footer">
+    <div class="footer__checker" aria-hidden="true"></div>
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <div class="brand">
+          <a class="logo" href="../index.html" aria-label="На главную">
+            <span class="logo__mark" aria-hidden="true"><span class="logo__tower"></span></span>
+          </a>
+          <span class="logo__text">
+            <span class="logo__small">Next stop</span>
+            <span class="logo__big">New York</span>
+          </span>
+        </div>
+        <p class="footer__about">Мои работы с курса вёрстки.</p>
+      </div>
+
+      <nav aria-label="Разделы сайта">
+        <h2 class="footer__title">Разделы</h2>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="../index.html">Главная</a></li>
+          <li><a class="footer__link" href="boroughs.html">Пять боро</a></li>
+          <li><a class="footer__link" href="about.html">Обо мне</a></li>
+          <li><a class="footer__link" href="credits.html">Источники фото</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Работы">
+        <h2 class="footer__title">Работы</h2>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="task-2.html"><span class="bullet">2</span>CSS-рисунок</a></li>
+          <li><a class="footer__link" href="task-3.html"><span class="bullet">3</span>Flexbox-ролик</a></li>
+          <li><a class="footer__link" href="task-5.html"><span class="bullet bullet--purple">5</span>DOM-тест</a></li>
+          <li><a class="footer__link" href="task-6.html"><span class="bullet bullet--blue">6</span>Слова</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="container footer__bottom">
+      <p>© 2026 Гюльали Асадуллаев · Учебный проект по вёрстке</p>
+      <p>Фото: Wikimedia Commons, лицензии CC BY и CC BY-SA — <a href="credits.html">авторы и ссылки</a></p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

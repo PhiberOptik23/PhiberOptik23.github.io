@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Задание 2. CSS-рисунок — Next Stop: New York</title>
+  <meta name="description" content="CSS-рисунок «Грибы и стрекоза»: картинка 200×200 px только на HTML и CSS.">
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800;900&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <!-- Шапка -->
+  <header class="header">
+    <div class="container header__inner">
+      <div class="brand">
+        <a class="logo" href="../index.html" aria-label="На главную">
+          <span class="logo__mark" aria-hidden="true"><span class="logo__tower"></span></span>
+        </a>
+        <span class="logo__text">
+          <span class="logo__small">Next stop</span>
+          <span class="logo__big">New York</span>
+        </span>
+      </div>
+
+      <nav class="nav" aria-label="Основное меню">
+        <ul class="nav__list nav__desktop">
+          <li><a class="nav__link" href="../index.html">Главная</a></li>
+          <li><a class="nav__link" href="boroughs.html">Пять боро</a></li>
+          <li><a class="nav__link nav__link--section" href="../index.html#works">Работы</a></li>
+        </ul>
+        <details class="nav__more nav__more--current">
+          <summary class="burger">
+            <span class="burger__line" aria-hidden="true"></span>
+            <span class="nav__desktop">Ещё</span>
+            <span class="nav__mobile">Меню</span>
+          </summary>
+          <ul class="nav__list nav__panel">
+            <li class="nav__mobile"><a class="nav__link" href="../index.html">Главная</a></li>
+            <li class="nav__mobile"><a class="nav__link" href="boroughs.html">Пять боро</a></li>
+            <li class="nav__mobile"><a class="nav__link nav__link--section" href="../index.html#works">Работы</a></li>
+            <li><a class="nav__link" href="task-2.html" aria-current="page">CSS-рисунок</a></li>
+            <li><a class="nav__link" href="task-3.html">Flexbox-ролик</a></li>
+            <li><a class="nav__link" href="task-5.html">DOM-тест</a></li>
+            <li><a class="nav__link" href="task-6.html">Слова</a></li>
+            <li><a class="nav__link" href="about.html">Обо мне</a></li>
+            <li><a class="nav__link" href="credits.html">Источники фото</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <img class="page-hero__bg" src="../img/photos/empire-state-1600.webp" srcset="../img/photos/empire-state-960.webp 960w, ../img/photos/empire-state-1600.webp 1600w" sizes="100vw" fetchpriority="high" alt="Эмпайр-стейт-билдинг с зелёной подсветкой в сумерках" width="1600" height="1203">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+          <ol>
+            <li><a href="../index.html">Главная</a></li>
+            <li><a href="../index.html#works">Работы</a></li>
+            <li>Задание 2</li>
+          </ol>
+        </nav>
+        <div class="page-hero__title-row">
+          <span class="bullet bullet--lg" aria-hidden="true">2</span>
+          <h1 class="page-hero__title">CSS-рисунок «Грибы и стрекоза»</h1>
+        </div>
+        <p class="page-hero__lead">Картинка 200×200 пикселей без единого изображения: только HTML-блоки и CSS — градиенты, скругления, трансформации и clip-path.</p>
+        <ul class="tags">
+          <li>Задание 2</li>
+          <li>Вариант 3</li>
+          <li>Сентябрь 2026</li>
+          <li>HTML + CSS</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="container page-layout">
+      <aside class="toc" aria-label="Содержание">
+        <p class="eyebrow">Содержание</p>
+        <ul class="toc__list">
+          <li><a class="toc__link" href="#task">Задача</a></li>
+          <li><a class="toc__link" href="#result">Результат</a></li>
+          <li><a class="toc__link" href="#structure">Структура</a></li>
+          <li><a class="toc__link" href="#frame">Рамка и небо</a></li>
+          <li><a class="toc__link" href="#dragonfly">Облака и стрекоза</a></li>
+          <li><a class="toc__link" href="#mushrooms">Грибы и трава</a></li>
+          <li><a class="toc__link" href="#skills">Что я теперь умею</a></li>
+        </ul>
+      </aside>
+
+      <article class="article">
+        <section id="task">
+          <h2>Задача</h2>
+          <p>Мне досталась поляна с двумя грибами, стрекозой и облаками. По заданию каждую деталь нужно было собрать из блоков <code>div</code> и оформить в CSS. Базовый размер рисунка — 200 × 200 пикселей.</p>
+          <p>На широком экране я увеличил рисунок вдвое через <code>transform: scale(2)</code>, чтобы было видно мелкие детали. На узком экране он показывается в базовом размере.</p>
+        </section>
+
+        <section id="result">
+          <h2>Результат</h2>
+          <p>Рисунок ниже открывается через <code>iframe</code>. Под ним есть скриншот, на котором удобно рассмотреть детали.</p>
+          <div class="demo">
+            <div class="demo__bar" aria-hidden="true">
+              <span class="demo__dot"></span>
+              <span class="demo__dot"></span>
+              <span class="demo__dot"></span>
+              <span class="demo__url">works/task-2/index.html</span>
+            </div>
+            <iframe class="demo__frame demo__frame--drawing" src="../works/task-2/index.html" title="Задание 2: CSS-рисунок «Грибы и стрекоза»" loading="lazy"></iframe>
+          </div>
+          <p class="demo__hint"><a href="../works/task-2/index.html" target="_blank" rel="noopener">Открыть рисунок в новой вкладке</a></p>
+          <figure class="figure figure--center figure--pixel">
+            <img src="../img/works/task-2-result.jpg" alt="Готовый CSS-рисунок: розовая рамка, небо, облака, жёлтая стрекоза, два гриба и полосатая трава" width="800" height="800" loading="lazy">
+            <figcaption>Готовый рисунок крупным планом.</figcaption>
+          </figure>
+        </section>
+
+        <section id="structure">
+          <h2>Структура</h2>
+          <p>Весь рисунок — это контейнер <code>.drawing</code> с относительным позиционированием. Внутри лежит рамка, в рамке — «холст», а на холсте абсолютно спозиционированы облако, стрекоза, два гриба и трава. Классы названы по методологии БЭМ: блок, элемент и модификатор видны прямо в имени класса.</p>
+          <pre class="code"><code><span class="code__c">&lt;!-- каркас рисунка --&gt;</span>
+&lt;div class="drawing drawing--variant-3"&gt;
+  &lt;div class="drawing__frame"&gt;
+    &lt;div class="drawing__canvas canvas"&gt;
+      &lt;div class="canvas__cloud cloud"&gt;…&lt;/div&gt;
+      &lt;div class="canvas__dragonfly dragonfly"&gt;…&lt;/div&gt;
+      &lt;div class="canvas__mushroom mushroom mushroom--big"&gt;…&lt;/div&gt;
+      &lt;div class="canvas__mushroom mushroom mushroom--small"&gt;…&lt;/div&gt;
+      &lt;div class="canvas__grass grass"&gt;…&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          <p>Такая вложенность удобна: если сдвинуть или увеличить контейнер, вся картинка изменится целиком, а детали останутся на своих местах относительно холста.</p>
+        </section>
+
+        <section id="frame">
+          <h2>Рамка и небо</h2>
+          <p>Розовая рамка — это просто фон блока с линейным градиентом под углом 45°. Холст лежит поверх неё с отступом 8 пикселей со всех сторон, поэтому по краям остаётся розовая полоса. Белая окантовка — обычная граница <code>border</code>, а <code>overflow: hidden</code> обрезает всё, что выходит за холст, например края грибов и травы.</p>
+          <pre class="code"><code><span class="code__s">.drawing__frame</span> {
+  <span class="code__p">background</span>: <span class="code__v">linear-gradient(45deg, #c01a86 0%, #e35fa4 45%, #f8c9dd 100%)</span>;
+}
+
+<span class="code__s">.drawing__canvas</span> {
+  <span class="code__p">top</span>: <span class="code__v">8px</span>;  <span class="code__c">/* толщина рамки */</span>
+  <span class="code__p">left</span>: <span class="code__v">8px</span>;
+  <span class="code__p">right</span>: <span class="code__v">8px</span>;
+  <span class="code__p">bottom</span>: <span class="code__v">8px</span>;
+  <span class="code__p">border</span>: <span class="code__v">3px solid #fff</span>;
+  <span class="code__p">overflow</span>: <span class="code__v">hidden</span>;
+  <span class="code__p">background</span>: <span class="code__v">linear-gradient(180deg, #2f6ad0 0%, #4f83dc 35%, #8fb1e8 70%, #d7e3f6 100%)</span>;
+}</code></pre>
+          <p>Для неба я взял четыре оттенка голубого. Самый насыщенный находится сверху, а возле травы фон почти белый.</p>
+        </section>
+
+        <section id="dragonfly">
+          <h2>Облака и стрекоза</h2>
+          <figure class="figure figure--right figure--pixel">
+            <img src="../img/works/task-2-dragonfly.jpg" alt="Крупный план CSS-стрекозы: жёлтое тело, голова с глазами и четыре голубых крыла" width="600" height="570" loading="lazy">
+            <figcaption>Стрекоза крупным планом: четыре одинаковых крыла, повёрнутых на разные углы.</figcaption>
+          </figure>
+          <p>Облако — это эллипс с радиальным градиентом от белого к голубому и два круглых «клуба» рядом. Благодаря градиенту края облака мягко растворяются в небе.</p>
+          <p>Для крыльев я использовал одну форму эллипса и четыре разных угла. Через <code>transform-origin: left center</code> я перенёс точку поворота к левому краю крыла. Так все крылья сходятся у тела стрекозы.</p>
+          <pre class="code"><code><span class="code__s">.dragonfly__wing</span> {
+  <span class="code__p">border-radius</span>: <span class="code__v">50%</span>;
+  <span class="code__p">transform-origin</span>: <span class="code__v">left center</span>;
+}
+
+<span class="code__s">.dragonfly__wing--1</span> { <span class="code__p">transform</span>: <span class="code__v">rotate(-140deg)</span>; }
+<span class="code__s">.dragonfly__wing--2</span> { <span class="code__p">transform</span>: <span class="code__v">rotate(-70deg)</span>; }
+<span class="code__s">.dragonfly__wing--3</span> { <span class="code__p">transform</span>: <span class="code__v">rotate(10deg)</span>; }
+<span class="code__s">.dragonfly__wing--4</span> { <span class="code__p">transform</span>: <span class="code__v">rotate(80deg)</span>; }</code></pre>
+          <p>Тело — вытянутый эллипс, повёрнутый на −38°, а объём ему придаёт радиальный градиент со светлым бликом ближе к левому верхнему краю. Голова лежит поверх тела за счёт <code>z-index</code>, а глаза — два маленьких тёмных круга внутри неё.</p>
+        </section>
+
+        <section id="mushrooms">
+          <h2>Грибы и трава</h2>
+          <figure class="figure figure--left figure--pixel">
+            <img src="../img/works/task-2-mushrooms.jpg" alt="Крупный план CSS-грибов: коричневые шляпки, светлые ножки и полосатая зелёная трава" width="654" height="714" loading="lazy">
+            <figcaption>Шляпки — один <code>border-radius</code> с восемью значениями, ножки — трапеции через <code>clip-path</code>.</figcaption>
+          </figure>
+          <p>Форма шляпки получилась из одного свойства <code>border-radius</code>, но с восемью значениями: до косой черты — горизонтальные радиусы углов, после — вертикальные. Верх получается почти полукругом, а низ — слегка скруглённым.</p>
+          <p>Ножки — это трапеции: прямоугольник обрезается свойством <code>clip-path: polygon()</code> так, чтобы снизу ножка была шире, чем сверху. Горизонтальный градиент из светлых и тёмных полос делает её объёмной. Маленький гриб повёрнут на 16° вокруг точки у основания, поэтому он как будто наклонился к соседу.</p>
+          <pre class="code"><code><span class="code__s">.mushroom__cap</span> {
+  <span class="code__p">border-radius</span>: <span class="code__v">50% 50% 10% 10% / 100% 100% 12% 12%</span>;
+}
+
+<span class="code__s">.mushroom__stem</span> {
+  <span class="code__p">clip-path</span>: <span class="code__v">polygon(14% 0, 86% 0, 100% 100%, 0 100%)</span>;
+}
+
+<span class="code__s">.grass__blade</span> {
+  <span class="code__p">clip-path</span>: <span class="code__v">polygon(50% 0, 100% 100%, 0 100%)</span>;
+  <span class="code__p">background</span>: <span class="code__v">repeating-linear-gradient(124deg, #04d604 0 5px, #009c00 5px 10px)</span>;
+}</code></pre>
+          <p>Трава — пять треугольников с полосатой штриховкой из повторяющегося градиента. Самое важное здесь — порядок слоёв: трава получила <code>z-index: 5</code>, чтобы перекрывать ножки грибов, иначе грибы «парили» бы над поляной.</p>
+        </section>
+
+        <section id="skills">
+          <h2>Что я теперь умею</h2>
+          <ul>
+            <li>раскладывать детали рисунка абсолютным позиционированием внутри общего контейнера;</li>
+            <li>строить сложные формы через <code>border-radius</code> с разными горизонтальными и вертикальными радиусами;</li>
+            <li>вырезать треугольники и трапеции свойством <code>clip-path: polygon()</code>;</li>
+            <li>придавать плоским фигурам объём линейными, радиальными и повторяющимися градиентами;</li>
+            <li>управлять поворотом через <code>transform-origin</code> и порядком слоёв через <code>z-index</code>;</li>
+            <li>называть классы по БЭМ, чтобы код читался так же легко, как рисунок.</li>
+          </ul>
+        </section>
+      </article>
+    </div>
+
+    <nav class="container pager" aria-label="Соседние работы">
+      <a class="pager__link" href="about.html">
+        <span class="pager__label">← Предыдущая станция</span>
+        <span class="pager__title"><span class="bullet bullet--blue" aria-hidden="true">A</span>Обо мне</span>
+      </a>
+      <a class="pager__link pager__link--next" href="task-3.html">
+        <span class="pager__label">Следующая станция →</span>
+        <span class="pager__title"><span class="bullet" aria-hidden="true">3</span>Flexbox-ролик</span>
+      </a>
+    </nav>
+  </main>
+
+  <a class="back-to-top" href="#top" hidden><span aria-hidden="true">↑</span> Наверх</a>
+
+  <!-- Подвал -->
+  <footer class="footer">
+    <div class="footer__checker" aria-hidden="true"></div>
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <div class="brand">
+          <a class="logo" href="../index.html" aria-label="На главную">
+            <span class="logo__mark" aria-hidden="true"><span class="logo__tower"></span></span>
+          </a>
+          <span class="logo__text">
+            <span class="logo__small">Next stop</span>
+            <span class="logo__big">New York</span>
+          </span>
+        </div>
+        <p class="footer__about">Мои работы с курса вёрстки.</p>
+      </div>
+
+      <nav aria-label="Разделы сайта">
+        <h2 class="footer__title">Разделы</h2>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="../index.html">Главная</a></li>
+          <li><a class="footer__link" href="boroughs.html">Пять боро</a></li>
+          <li><a class="footer__link" href="about.html">Обо мне</a></li>
+          <li><a class="footer__link" href="credits.html">Источники фото</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Работы">
+        <h2 class="footer__title">Работы</h2>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="task-2.html"><span class="bullet">2</span>CSS-рисунок</a></li>
+          <li><a class="footer__link" href="task-3.html"><span class="bullet">3</span>Flexbox-ролик</a></li>
+          <li><a class="footer__link" href="task-5.html"><span class="bullet bullet--purple">5</span>DOM-тест</a></li>
+          <li><a class="footer__link" href="task-6.html"><span class="bullet bullet--blue">6</span>Слова</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="container footer__bottom">
+      <p>© 2026 Гюльали Асадуллаев · Учебный проект по вёрстке</p>
+      <p>Фото: Wikimedia Commons, лицензии CC BY и CC BY-SA — <a href="credits.html">авторы и ссылки</a></p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

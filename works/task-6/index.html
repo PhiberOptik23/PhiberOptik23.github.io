@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15121f">
+  <title>Слова — вариант 2</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <h1>Слова</h1>
+      <p>Задание по DOM · Вариант 2</p>
+    </header>
+
+    <section class="panel workspace-panel" aria-labelledby="workspaceHeading">
+      <div class="panel-heading">
+        <h2 id="workspaceHeading">Блок 3 — поле для переноса</h2>
+        <span class="count"><span id="workspaceCount">0</span> элементов</span>
+      </div>
+      <div id="workspace" class="workspace" aria-label="Блок 3. Поле для переноса элементов">
+        <div class="workspace-empty" aria-hidden="true">Перетащите сюда карточки из блока 2</div>
+      </div>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel source-panel" id="sourcePanel" aria-labelledby="sourceHeading">
+        <div class="panel-heading">
+          <h2 id="sourceHeading">Блок 2 — элементы</h2>
+          <span class="count"><span id="sourceCount">0</span> элементов</span>
+        </div>
+        <div id="sourceList" class="source-list" aria-label="Блок 2. Отсортированные элементы">
+          <div class="source-empty">Нажмите «Разобрать», чтобы получить элементы</div>
+        </div>
+        <p class="hint">Карточки можно перетаскивать туда и обратно.</p>
+      </section>
+
+      <section class="panel controls-panel" aria-labelledby="controlsHeading">
+        <div class="panel-heading">
+          <h2 id="controlsHeading">Блок 1 — разбор строки</h2>
+        </div>
+        <form id="parseForm" class="parse-form">
+          <label for="wordsInput">Введите слова и числа через дефис:</label>
+          <input id="wordsInput" type="text" spellcheck="false" autocomplete="off" placeholder="лес - бочка - 20 - бык - крик - 3 - Бок" value="лес - бочка - 20 - бык - крик - 3 - Бок">
+          <div class="form-actions">
+            <button type="submit" class="primary-button" id="parseButton">Разобрать</button>
+            <button type="button" class="secondary-button" id="resetButton">Сбросить</button>
+          </div>
+          <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="result-section">
+          <div class="result-heading">
+            <label for="resultOutput">Результат</label>
+            <button type="button" class="text-button" id="clearResultButton">Очистить</button>
+          </div>
+          <div id="resultOutput" class="result-output" role="log" aria-live="polite" aria-label="Слова, выбранные в блоке 3">
+            <span class="result-placeholder">Нажимайте на карточки в блоке 3</span>
+          </div>
+        </div>
+
+        <details class="array-details" id="arrayDetails">
+          <summary>Ассоциативный массив</summary>
+          <div class="array-content">
+            <table class="array-table">
+              <thead><tr><th scope="col">Ключ</th><th scope="col">Значение</th></tr></thead>
+              <tbody id="arrayBody"><tr><td colspan="2" class="array-blank">Массив пока пуст</td></tr></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Задание 6. Слова — Next Stop: New York</title>
+  <meta name="description" content="Разбор строки на слова и числа, сортировка, перетаскивание карточек и сбор результата в порядке нажатий.">
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800;900&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <!-- Шапка -->
+  <header class="header">
+    <div class="container header__inner">
+      <div class="brand">
+        <a class="logo" href="../index.html" aria-label="На главную">
+          <span class="logo__mark" aria-hidden="true"><span class="logo__tower"></span></span>
+        </a>
+        <span class="logo__text">
+          <span class="logo__small">Next stop</span>
+          <span class="logo__big">New York</span>
+        </span>
+      </div>
+
+      <nav class="nav" aria-label="Основное меню">
+        <ul class="nav__list nav__desktop">
+          <li><a class="nav__link" href="../index.html">Главная</a></li>
+          <li><a class="nav__link" href="boroughs.html">Пять боро</a></li>
+          <li><a class="nav__link nav__link--section" href="../index.html#works">Работы</a></li>
+        </ul>
+        <details class="nav__more nav__more--current">
+          <summary class="burger">
+            <span class="burger__line" aria-hidden="true"></span>
+            <span class="nav__desktop">Ещё</span>
+            <span class="nav__mobile">Меню</span>
+          </summary>
+          <ul class="nav__list nav__panel">
+            <li class="nav__mobile"><a class="nav__link" href="../index.html">Главная</a></li>
+            <li class="nav__mobile"><a class="nav__link" href="boroughs.html">Пять боро</a></li>
+            <li class="nav__mobile"><a class="nav__link nav__link--section" href="../index.html#works">Работы</a></li>
+            <li><a class="nav__link" href="task-2.html">CSS-рисунок</a></li>
+            <li><a class="nav__link" href="task-3.html">Flexbox-ролик</a></li>
+            <li><a class="nav__link" href="task-5.html">DOM-тест</a></li>
+            <li><a class="nav__link" href="task-6.html" aria-current="page">Слова</a></li>
+            <li><a class="nav__link" href="about.html">Обо мне</a></li>
+            <li><a class="nav__link" href="credits.html">Источники фото</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <img class="page-hero__bg" src="../img/photos/skyline-night-1600.webp" srcset="../img/photos/skyline-night-960.webp 960w, ../img/photos/skyline-night-1600.webp 1600w" sizes="100vw" fetchpriority="high" alt="Панорама ночного Мидтауна Манхэттена с другого берега Гудзона" width="1600" height="443">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+          <ol>
+            <li><a href="../index.html">Главная</a></li>
+            <li><a href="../index.html#works">Работы</a></li>
+            <li>Задание 6</li>
+          </ol>
+        </nav>
+        <div class="page-hero__title-row">
+          <span class="bullet bullet--blue bullet--lg" aria-hidden="true">6</span>
+          <h1 class="page-hero__title">Слова</h1>
+        </div>
+        <p class="page-hero__lead">Разбор строки на слова и числа, сортировка по группам и работа с карточками в поле. Вариант 2.</p>
+        <ul class="tags">
+          <li>Задание 6</li>
+          <li>Вариант 2</li>
+          <li>JavaScript</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="container page-layout">
+      <aside class="toc" aria-label="Содержание">
+        <p class="eyebrow">Содержание</p>
+        <ul class="toc__list">
+          <li><a class="toc__link" href="#task">Задача</a></li>
+          <li><a class="toc__link" href="#demo">Демонстрация</a></li>
+          <li><a class="toc__link" href="#sort">Сортировка и ключи</a></li>
+          <li><a class="toc__link" href="#drag">Перенос и результат</a></li>
+        </ul>
+      </aside>
+
+      <article class="article">
+        <section id="task">
+          <h2>Задача</h2>
+          <p>Я сделал страницу, которая превращает введённую строку в набор карточек. На странице три блока. В первом вводится строка, во втором появляются отсортированные элементы, а в третьем можно размещать их в любом порядке. В результате записываются значения тех карточек, на которые нажали в рабочем поле.</p>
+          <p>В поле ввода уже есть пример. После разбора «бочка», «бык», «крик» и «лес» идут по алфавиту. «Бок» попадает в группу слов с заглавной буквы, а числа идут в порядке <code>3</code>, <code>20</code>. Карточки из разных групп остаются в одном списке, но их ключи показывают, к какой группе относится каждое значение.</p>
+          <figure class="figure figure--wide">
+            <img src="../img/works/task-6-sort.webp" alt="Список карточек из примера после сортировки по группам" width="900" height="825" loading="lazy">
+            <figcaption>Результат разбора строки из примера.</figcaption>
+          </figure>
+        </section>
+
+        <section id="demo">
+          <h2>Демонстрация</h2>
+          <p>Нажмите «Разобрать». Перетащите несколько карточек из списка в рабочее поле или щёлкните по карточке для переноса. Затем нажмите на карточки в поле в нужном порядке. Рядом с вводом появится результат.</p>
+          <p class="demo__hint"><a href="../works/task-6/index.html" target="_blank" rel="noopener">Открыть демонстрацию в новой вкладке</a></p>
+          <div class="demo">
+            <iframe class="demo__frame" src="../works/task-6/index.html" title="Задание 6 — Слова" loading="lazy"></iframe>
+          </div>
+        </section>
+
+        <section id="sort">
+          <h2>Сортировка и ключи</h2>
+          <p>Функция <code>buildWords()</code> делит строку по дефисам и тире, убирает пробелы по краям и пропускает пустые элементы. Каждое целое неотрицательное число относится к группе <code>n</code>, слово с заглавной буквы в начале — к группе <code>b</code>, остальные значения — к группе <code>a</code>.</p>
+          <p>Текст внутри группы сравнивается через <code>Intl.Collator</code> с русской локалью. Для чисел я использовал <code>BigInt</code>, чтобы сравнивать даже те значения, которые выходят за пределы точного представления в <code>Number</code>. У равных элементов сохраняется исходный порядок. После сортировки отдельный счётчик каждой группы выдаёт ключи <code>a1</code>, <code>b1</code>, <code>n1</code> и так далее.</p>
+          <figure class="figure figure--wide">
+            <img src="../img/works/task-6-keys.webp" alt="Раскрытая таблица с ключами и значениями рядом с карточками и результатом" width="900" height="1043" loading="lazy">
+            <figcaption>Ассоциативный массив можно посмотреть под результатом.</figcaption>
+          </figure>
+        </section>
+
+        <section id="drag">
+          <h2>Перенос и результат</h2>
+          <p>Перетаскивание работает через Pointer Events. Когда указатель проходит шесть пикселей, рядом с ним появляется копия карточки. При отпускании кнопки скрипт ищет область под указателем. В рабочем поле координаты ограничиваются его границами, а при переносе обратно карточка возвращается в отсортированный список.</p>
+          <p>Мышь для переноса не обязательна. Клавиши <kbd>Enter</kbd> и <kbd>Пробел</kbd> перенесут выбранную карточку из списка или добавят значение из поля в результат. В поле стрелки меняют положение карточки, а <kbd>Delete</kbd> возвращает её в список. Кнопка «Очистить» стирает только результат. «Сбросить» очищает ещё и карточки.</p>
+          <figure class="figure figure--wide">
+            <img src="../img/works/task-6-result.webp" alt="Три карточки в рабочем поле и строка из двух выбранных слов" width="900" height="825" loading="lazy">
+            <figcaption>Порядок слов в результате совпадает с порядком нажатий на карточки.</figcaption>
+          </figure>
+        </section>
+
+      </article>
+    </div>
+
+    <nav class="container pager" aria-label="Соседние работы">
+      <a class="pager__link" href="task-5.html">
+        <span class="pager__label">← Предыдущая работа</span>
+        <span class="pager__title"><span class="bullet bullet--purple" aria-hidden="true">5</span>DOM-тест</span>
+      </a>
+      <a class="pager__link pager__link--next" href="../index.html#works">
+        <span class="pager__label">К портфолио →</span>
+        <span class="pager__title">Все работы</span>
+      </a>
+    </nav>
+  </main>
+
+  <a class="back-to-top" href="#top" hidden><span aria-hidden="true">↑</span> Наверх</a>
+
+  <!-- Подвал -->
+  <footer class="footer">
+    <div class="footer__checker" aria-hidden="true"></div>
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <div class="brand">
+          <a class="logo" href="../index.html" aria-label="На главную">
+            <span class="logo__mark" aria-hidden="true"><span class="logo__tower"></span></span>
+          </a>
+          <span class="logo__text">
+            <span class="logo__small">Next stop</span>
+            <span class="logo__big">New York</span>
+          </span>
+        </div>
+        <p class="footer__about">Мои работы с курса вёрстки.</p>
+      </div>
+
+      <nav aria-label="Разделы сайта">
+        <h2 class="footer__title">Разделы</h2>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="../index.html">Главная</a></li>
+          <li><a class="footer__link" href="boroughs.html">Пять боро</a></li>
+          <li><a class="footer__link" href="about.html">Обо мне</a></li>
+          <li><a class="footer__link" href="credits.html">Источники фото</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Работы">
+        <h2 class="footer__title">Работы</h2>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="task-2.html"><span class="bullet">2</span>CSS-рисунок</a></li>
+          <li><a class="footer__link" href="task-3.html"><span class="bullet">3</span>Flexbox-ролик</a></li>
+          <li><a class="footer__link" href="task-5.html"><span class="bullet bullet--purple">5</span>DOM-тест</a></li>
+          <li><a class="footer__link" href="task-6.html"><span class="bullet bullet--blue">6</span>Слова</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="container footer__bottom">
+      <p>© 2026 Гюльали Асадуллаев · Учебный проект по вёрстке</p>
+      <p>Фото: Wikimedia Commons, лицензии CC BY и CC BY-SA — <a href="credits.html">авторы и ссылки</a></p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

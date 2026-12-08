@@ -1,0 +1,154 @@
+:root {
+  --bg: #15121f;
+  --card: #231e36;
+  --card-hover: #332b52;
+  --ink: #f2edff;
+  --muted: #a79fc4;
+  --accent: #9d8cff;
+  --border: #9d8cff;
+  --ok: #b8f24a;
+  --ok-bg: #26331f;
+  --bad: #ff5d73;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Onest", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(15px, 1.1vw, 19px);
+  line-height: 1.4;
+  overflow-x: hidden;
+}
+
+.page {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 3vh 4vw 8vh;
+}
+
+.title {
+  margin: 0 0 4vh;
+  font-family: "Unbounded", "Onest", sans-serif;
+  font-weight: 700;
+  font-size: clamp(28px, 3.2vw, 52px);
+  letter-spacing: -.02em;
+  line-height: 1.1;
+  color: var(--accent);
+}
+
+.finish { margin-bottom: 3vh; }
+.finish[hidden] { display: none; }
+.finish__text { margin: 0; font-family: "Unbounded", sans-serif; font-size: 1.8em; font-weight: 600; animation: fadeIn .6s both; }
+.finish__stat { margin: .2em 0; font-size: 1.25em; animation: fadeIn .6s .2s both; }
+.finish__hint { margin: 0 0 .9em; color: var(--muted); animation: fadeIn .6s .4s both; }
+.restart {
+  font: inherit; color: inherit; cursor: pointer;
+  padding: .5em 1.2em; border-radius: 999px; background: var(--card);
+  border: 2px solid transparent; transition: background .2s, border-color .2s;
+}
+.restart:hover { background: var(--card-hover); }
+.restart:active { border-color: var(--border); }
+
+.area {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2.5vh 2.2vw;
+  min-height: 60vh;
+}
+
+.col {
+  flex: 0 1 clamp(240px, 22vw, 340px);
+  min-width: 0;
+  animation: fadeIn .6s both;
+}
+
+.qblock {
+  position: relative;
+  min-height: 4.2em;
+  padding: .7em 3em .7em 1em;
+  background: var(--card);
+  text-align: left;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  border: 2px solid transparent;
+  border-radius: 14px;
+}
+.qblock__num { margin-right: .4em; white-space: nowrap; font-family: "Unbounded", sans-serif; font-weight: 600; color: var(--accent); }
+
+.marker {
+  position: absolute; right: .45em; bottom: .35em;
+  width: 1.7em; height: 1.7em;
+  transform: scale(0);
+  transition: transform .45s cubic-bezier(.3, 1.7, .5, 1);
+}
+.marker.show { transform: scale(1); }
+.marker svg { width: 100%; height: 100%; display: block; }
+
+.area.review .qblock { cursor: pointer; transition: background .2s, border-color .2s; }
+.area.review .qblock:hover { background: var(--card-hover); }
+.area.review .col.open .qblock { border-color: var(--border); }
+
+.answers {
+  margin-top: 1.6vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vh;
+}
+
+.ans {
+  display: block;
+  width: 100%;
+  font: inherit; color: inherit; text-align: left;
+  padding: .75em 1em;
+  border-radius: 12px;
+  background: var(--card);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: background .25s, border-color .15s, transform .6s ease, opacity .6s ease;
+  transition-delay: 0s;
+}
+.ans:hover { background: var(--card-hover); }
+.ans:active,
+.ans.picked { border-color: var(--border); }
+
+.ans__note {
+  display: block;
+  max-height: 0; opacity: 0; overflow: hidden;
+  transition: max-height .6s ease, opacity .6s ease, margin .6s ease;
+}
+
+.answers.locked .ans { cursor: default; pointer-events: none; }
+.answers.locked .ans:not(.picked):not(.correct) { opacity: .6; }
+
+.ans.correct {
+  background: var(--ok-bg);
+  border-color: var(--ok);
+  transform: scale(1.06);
+  z-index: 1;
+}
+.ans.correct .ans__note { max-height: 14em; opacity: 1; margin-top: .6em; font-size: .92em; text-align: left; }
+
+.ans.wrong { border-color: var(--bad); }
+
+.ans.leave {
+  transform: translateY(70vh) scale(1);
+  opacity: 0;
+  transition: transform .9s ease-in, opacity .9s ease-in;
+  transition-delay: calc(var(--i) * .25s);
+}
+
+.reveal { animation: fadeIn .4s both; }
+.reveal .ans { cursor: default; pointer-events: none; background: var(--ok-bg); border-color: var(--ok); }
+.reveal .ans__note { max-height: none; opacity: 1; margin-top: .6em; font-size: .92em; text-align: left; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 1280px) { .col { flex-basis: clamp(230px, 28vw, 330px); } }
+@media (max-width: 1000px) { .col { flex-basis: clamp(220px, 44vw, 330px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

@@ -1,0 +1,232 @@
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f4f6f8;
+  color: #333;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 1000px;
+  height: 700px;
+  margin: 24px auto;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #ddd;
+}
+
+.content__title {
+  font-size: 20px;
+  margin: 0 0 16px;
+}
+
+.clip {
+  flex: 0 0 200px;
+  width: 200px;
+  display: flex;
+  overflow: hidden;
+  background: linear-gradient(180deg,
+              #1b2a9c 0%, #ffffff 48%, #55e24f 100%);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  transform: scale(0.5); transform-origin: top left;
+  cursor: pointer;
+  user-select: none;
+}
+
+.clip img {
+  flex: none;
+  pointer-events: none;
+}
+
+
+.clip__scene {
+  flex: 1 1 100%;
+  display: none;
+}
+
+.scene__caption {
+  margin: 0;
+  font-size: 19px;
+  line-height: 24px;
+  white-space: nowrap;
+  color: #111;
+}
+
+
+
+
+.scene--dance {
+  display: flex;
+}
+
+.clip:hover .scene--dance,
+.clip:active .scene--dance {
+  display: none;
+}
+
+.clip:hover .scene--hover {
+  display: flex;
+}
+
+.clip:active .scene--hover {
+  display: none;
+}
+
+.clip:active .scene--press {
+  display: flex;
+}
+
+
+
+.scene--dance {
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 6px;
+}
+
+.scene__dancer {
+  transform-origin: 50% 100%;
+}
+
+.scene__dancer--mask {
+  animation: sway 0.9s ease-in-out infinite alternate;
+}
+
+.scene__dancer--rocket {
+  margin-left: -14px;
+  animation: hop 0.45s ease-in-out infinite alternate;
+}
+
+
+
+.scene--hover {
+  flex-flow: row wrap;
+  align-content: space-between;
+  padding: 20px 0 6px;
+}
+
+
+
+.scene__rocket-zone {
+  background-color: #111;
+  flex: 0 0 60px;
+  height: 60px;
+  align-self: flex-start;
+  margin-top: 8px;
+  position: relative;
+  z-index: 1;
+  animation: fly-in 0.6s ease-out backwards;
+}
+
+.scene__rocket {
+  display: block;
+  width: 54px;
+  offset-path: path("M30 30 C42 16 60 6 80 3 C100 0 120 4 135 13 C151 21 161 34 164 48 C167 62 163 76 153 86 C144 97 130 104 115 106 C100 108 85 105 74 98 C63 92 56 82 54 72 C53 62 56 52 63 45 C70 38 80 34 90 33 C100 32 110 35 116 39 C123 44 127 50 127 56 C128 62 125 68 120 71 C116 75 110 77 105 76 C100 76 95 74 93 72");
+  offset-rotate: auto 45deg;
+}
+
+.scene__rocket-zone:hover .scene__rocket {
+  animation: spiral 4s linear infinite;
+}
+
+.scene__facepalm {
+  height: 140px;
+  margin-left: -12px;
+  animation: pop-in 0.5s ease-out backwards;
+}
+
+.scene--hover .scene__caption {
+  flex: 0 0 100%;
+  text-align: center;
+  animation: caption-up 0.5s 0.3s ease-out backwards;
+}
+
+
+
+.clip:active {
+  animation: shake 0.3s linear infinite;
+}
+
+.scene--press {
+  align-items: center;
+}
+
+.scene__caption--vertical {
+  flex: none;
+  margin-left: 6px;
+  font-size: 20px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  animation: caption-rise 0.4s ease-out backwards;
+}
+
+.scene__boss {
+  flex: none;
+  width: 156px;
+  margin-left: 4px;
+  position: relative;
+  animation: pop-in 0.4s ease-out backwards;
+}
+
+.boss__body {
+  display: block;
+  width: 100%;
+}
+
+
+.boss__finger {
+  position: absolute;
+  left: -0.5%;
+  top: 47.6%;
+  width: 30%;
+  transform-origin: 85% 80%;
+  animation: wag 0.35s ease-in-out infinite alternate;
+}
+
+
+
+@keyframes sway {
+  from { transform: rotate(-7deg); }
+  to   { transform: rotate(7deg); }
+}
+
+@keyframes hop {
+  from { transform: translateY(0) rotate(-3deg); }
+  to   { transform: translateY(-12px) rotate(3deg); }
+}
+
+@keyframes fly-in {
+  from { transform: translate(-60px, 50px); opacity: 0; }
+}
+
+@keyframes pop-in {
+  from { transform: translateY(30px) scale(0.6); opacity: 0; }
+}
+
+@keyframes caption-up {
+  from { transform: translateY(15px); opacity: 0; }
+}
+
+@keyframes caption-rise {
+  from { transform: rotate(180deg) translateY(-20px); opacity: 0; }
+}
+
+@keyframes spiral {
+  0%   { offset-distance: 0%;   transform: scale(1);    opacity: 1; }
+  85%  { opacity: 1; }
+  100% { offset-distance: 100%; transform: scale(0.35); opacity: 0; }
+}
+
+@keyframes wag {
+  from { transform: rotate(-14deg); }
+  to   { transform: rotate(16deg); }
+}
+
+
+@keyframes shake {
+  0%, 100% { transform: scale(2) translateX(0); }
+  25%      { transform: scale(2) translateX(-2px); }
+  75%      { transform: scale(2) translateX(2px); }
+}
