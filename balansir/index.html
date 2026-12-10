@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Балансир — игра на уравновешивание двухчашечных весов.">
+  <title>Балансир — игра на равновесие</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="game">
+    <header class="game-header">
+      <div class="game-title">
+        <h1>БАЛАНСИР</h1>
+        <p class="description">Уравновесь чаши за минимальное время.</p>
+      </div>
+      <button id="profile" class="profile-button" type="button" aria-haspopup="dialog">Войти</button>
+    </header>
+
+    <div class="round-bar">
+      <div class="level-controls">
+        <label class="visually-hidden" for="level">Уровень</label>
+        <select id="level" aria-describedby="level-rules"></select>
+        <p id="level-rules"></p>
+      </div>
+      <div class="game-controls">
+        <div class="timer">
+          <span>Время</span>
+          <span id="timer" class="timer-value" role="timer">01:00.0</span>
+        </div>
+        <div class="lives">
+          <span>Жизни</span>
+          <strong id="lives">3</strong>
+        </div>
+        <button id="start" class="start" type="button">Начать игру</button>
+        <button id="pause" class="pause-button" type="button" aria-label="Пауза" title="Пауза (Esc)" aria-haspopup="dialog" aria-keyshortcuts="Escape" disabled>
+          <span class="pause-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <section class="arena" aria-label="Игровое поле">
+      <div class="apparatus">
+        <div class="flight" data-aim="idle">
+          <div class="flight-track" aria-hidden="true">
+            <div class="swing-dial"></div>
+            <div class="swing-zones"><span></span><span></span><span></span></div>
+            <div class="pendulum">
+              <div class="flight-marker" id="flight-marker"></div>
+            </div>
+          </div>
+          <div class="flight-tools">
+            <div class="flight-data">
+              <span>Текущая гиря <strong id="incoming-label">—</strong></span>
+              <div id="flight-meter" class="flight-meter" aria-hidden="true"></div>
+            </div>
+            <button id="release" class="release" type="button" aria-keyshortcuts="Space" disabled>Отпустить гирю</button>
+          </div>
+        </div>
+
+        <div class="scale" aria-hidden="true">
+          <div class="scale-beam"></div>
+          <div class="scale-pivot"></div>
+          <div class="scale-post"></div>
+          <div class="scale-base"></div>
+          <div class="scale-hanger scale-hanger-left"></div>
+          <div class="scale-hanger scale-hanger-center" hidden></div>
+          <div class="scale-hanger scale-hanger-right"></div>
+        </div>
+        <div class="pans">
+          <div id="left-pan" class="pan">
+            <span class="pan-label">Левая чаша</span>
+            <strong id="left-total">0</strong>
+            <span id="left-weights" class="pan-weights">—</span>
+          </div>
+          <div id="center-pan" class="pan" hidden>
+            <span class="pan-label">Средняя чаша</span>
+            <strong id="center-total">0</strong>
+            <span id="center-weights" class="pan-weights">—</span>
+          </div>
+          <div id="right-pan" class="pan">
+            <span class="pan-label">Правая чаша</span>
+            <strong id="right-total">0</strong>
+            <span id="right-weights" class="pan-weights">—</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="table" aria-labelledby="table-title">
+        <h2 id="table-title">Запас</h2>
+        <div class="slots">
+          <button class="slot" type="button" aria-label="Место 1, пусто" disabled><span class="empty-slot" aria-hidden="true">Пусто</span></button>
+          <button class="slot" type="button" aria-label="Место 2, пусто" disabled><span class="empty-slot" aria-hidden="true">Пусто</span></button>
+          <button class="slot" type="button" aria-label="Место 3, пусто" disabled><span class="empty-slot" aria-hidden="true">Пусто</span></button>
+        </div>
+        <div class="reserve-actions">
+          <button id="store" class="reserve-action" type="button" aria-keyshortcuts="3" disabled>В запас</button>
+          <button id="retrieve" class="reserve-action" type="button" aria-keyshortcuts="4" disabled>Из запаса</button>
+          <button id="skip" class="skip" type="button" aria-label="Пропустить гирю за одну жизнь" disabled>Пропуск −1</button>
+        </div>
+        <p id="status" class="status" role="status"></p>
+      </section>
+
+      <div id="result" class="result" hidden>
+        <div role="status">
+          <strong id="result-title">Победа!</strong>
+          <span id="result-time"></span>
+          <span id="result-score"></span>
+          <span id="result-record" class="result-record" hidden>Новый рекорд</span>
+        </div>
+        <button id="next-level" class="next-level" type="button" hidden>Следующий уровень</button>
+      </div>
+    </section>
+
+    <section class="records" aria-labelledby="records-title">
+      <div class="records-header">
+        <h2 id="records-title">Личные рекорды</h2>
+        <details class="keyboard-help">
+          <summary>Клавиши</summary>
+          <ul class="shortcuts">
+            <li><kbd>Пробел</kbd> Отпустить гирю</li>
+            <li><kbd>3</kbd> Положить в запас</li>
+            <li><kbd>4</kbd> Выбрать из запаса</li>
+            <li><kbd>Esc</kbd> Пауза или продолжение</li>
+          </ul>
+        </details>
+      </div>
+      <table aria-labelledby="records-title">
+        <thead>
+          <tr>
+            <th scope="col">Уровень</th>
+            <th scope="col">Очки</th>
+            <th scope="col">Время</th>
+            <th scope="col">Гири</th>
+          </tr>
+        </thead>
+        <tbody id="records-body"></tbody>
+      </table>
+      <details id="classic-records" hidden>
+        <summary>Рекорды до маятника</summary>
+        <table aria-label="Рекорды прежнего управления">
+          <thead>
+            <tr>
+              <th scope="col">Уровень</th>
+              <th scope="col">Очки</th>
+              <th scope="col">Время</th>
+              <th scope="col">Гири</th>
+            </tr>
+          </thead>
+          <tbody id="classic-records-body"></tbody>
+        </table>
+      </details>
+    </section>
+
+    <dialog id="profile-dialog" class="profile-dialog" aria-labelledby="profile-title">
+      <form id="profile-form">
+        <h2 id="profile-title">Профиль игрока</h2>
+        <p id="player-name"></p>
+        <label for="nickname">Ник</label>
+        <input id="nickname" name="nickname" maxlength="24" autocomplete="nickname" required>
+        <div class="profile-actions">
+          <button class="start" type="submit">Войти</button>
+          <button id="guest" class="profile-button" type="button" hidden>Выйти</button>
+          <button id="close-profile" class="profile-button" type="button">Закрыть</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="pause-dialog" class="pause-dialog" aria-labelledby="pause-title">
+      <h2 id="pause-title">Пауза</h2>
+      <button id="resume" class="start" type="button" autofocus>Продолжить</button>
+    </dialog>
+  </main>
+</body>
+</html>
