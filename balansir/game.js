@@ -2,6 +2,7 @@ const normalSwing = { period: 2400, threshold: 16 };
 const roundDuration = 60000;
 const initialLives = 3;
 const restartCooldown = 3000;
+const unlockAllLevels = true;
 const levels = [
   { id: 'intro', title: 'Знакомство', range: [1, 5], initialWeights: [0, 0], flightDuration: 4000, swing: normalSwing },
   { id: 'offset', title: 'Перевес', range: [1, 9], initialWeights: [10, 0], flightDuration: 3000, swing: normalSwing },
@@ -12,6 +13,8 @@ const levels = [
   { id: 'counterweight', title: 'Противовес', range: [1, 9], initialWeights: [0, 7, 0], flightDuration: 3000, swing: normalSwing },
   { id: 'light-loads', title: 'Лёгкие грузы', range: [1, 10], initialWeights: [3, 0, 5], flightDuration: 2000, swing: { period: 2200, threshold: 20 } },
   { id: 'three-way-balance', title: 'Тройной баланс', range: [1, 15], initialWeights: [9, 13, 0], flightDuration: 2000, swing: { period: 2000, threshold: 26 } },
+  { id: 'latch-intro', title: 'На защёлке', range: [1, 7], initialWeights: [0, 0, 0], flightDuration: 3000, swing: normalSwing, latch: { cycle: 4000, closed: 900 } },
+  { id: 'latch-rotate', title: 'Смена чаш', range: [1, 12], initialWeights: [9, 0, 7], flightDuration: 2000, swing: { period: 2100, threshold: 20 }, latch: { cycle: 3400, closed: 1100 } },
 ];
 
 const startButton = document.querySelector('#start');
@@ -24,6 +27,8 @@ const skipButton = document.querySelector('#skip');
 const releaseButton = document.querySelector('#release');
 const storeButton = document.querySelector('#store');
 const retrieveButton = document.querySelector('#retrieve');
+const growButton = document.querySelector('#grow');
+const nextWeightLabel = document.querySelector('#next-weight');
 const timer = document.querySelector('#timer');
 const livesLabel = document.querySelector('#lives');
 const profileButton = document.querySelector('#profile');
@@ -53,6 +58,7 @@ const allPans = ['left', 'center', 'right'].map((side) => ({
   element: document.querySelector(`#${side}-pan`),
   totalLabel: document.querySelector(`#${side}-total`),
   weightsLabel: document.querySelector(`#${side}-weights`),
+  latchLabel: document.querySelector('#' + side + '-latch'),
   base: 0,
   total: 0,
   weights: [],
@@ -60,6 +66,7 @@ const allPans = ['left', 'center', 'right'].map((side) => ({
 const centerHanger = document.querySelector('.scale-hanger-center');
 
 const table = slots.map(() => null);
+const grownSlots = slots.map(() => false);
 const scaleMotion = { angle: 0, velocity: 0, lastFrame: 0 };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const sessionStorageFallback = new Map();
@@ -72,8 +79,12 @@ let levelIndex = 0;
 let pans = [];
 let unlockedLevel = 0;
 let swingDirection = 1;
+let swingPhase = 0;
+let swingOrigin = 0;
+let swingPeriod = normalSwing.period;
 let selectedSlot = null;
 let incoming = null;
+let nextWeight = null;
 let startedAt = 0;
 let running = false;
 let pausedAt = null;
@@ -134,7 +145,7 @@ function readRecord(level, prefix = 'pendulum.record.') {
     if (Number.isSafeInteger(record?.elapsedMs) && record.elapsedMs >= 0 &&
         Number.isSafeInteger(record.weightCount) && record.weightCount > 0) return record;
   } catch {
-    // Уровень можно пройти и без сохранённого результата.
+    // уровень можно пройти и без сохранённого результата.
   }
   return null;
 }
@@ -180,20 +191,21 @@ function renderRecords(body, entries) {
 
 function updateLevelOptions() {
   Array.from(levelSelect.options).forEach((option, index) => {
-    option.disabled = index > unlockedLevel;
+    option.disabled = !unlockAllLevels && index > unlockedLevel;
   });
 }
 
 function chooseLevel(index, play = false) {
-  if (!levels[index] || index > unlockedLevel) return;
+  if (!levels[index] || (!unlockAllLevels && index > unlockedLevel)) return;
   levelIndex = index;
   levelSelect.value = String(index);
-  const { range, flightDuration, swing, initialWeights } = levels[index];
+  const { range, flightDuration, swing, initialWeights, latch } = levels[index];
   const hasCenterPan = initialWeights.length === 3;
   pans = allPans.filter((pan) => pan.side !== 'center' || hasCenterPan);
   allPans[1].element.hidden = !hasCenterPan;
   centerHanger.hidden = !hasCenterPan;
   apparatus.toggleAttribute('data-three-pans', hasCenterPan);
+  apparatus.toggleAttribute('data-latches', Boolean(latch));
   levelRules.textContent = `Гири ${range[0]}–${range[1]} · ${flightDuration / 1000} с на гирю`;
   flight.style.setProperty('--release-angle', `${swing.threshold}deg`);
   resetRound(play);
@@ -232,10 +244,39 @@ function updateRestartButton(now) {
   startButton.disabled = wait > 0;
 }
 
+function phaseAt(now) {
+  return (swingPhase + Math.max(0, now - swingOrigin) / swingPeriod) % 1;
+}
+
+function updateSwingLoad(now, value) {
+  swingPhase = phaseAt(now);
+  swingOrigin = now;
+  const { swing, range } = levels[levelIndex];
+  const load = levelIndex >= 3 && value ? Math.min(1, (value - 1) / (range[1] - 1)) : 0;
+  swingPeriod = swing.period * (1 + 0.35 * load);
+}
+
 function swingAngle(now) {
-  const period = levels[levelIndex].swing.period;
-  const phase = Math.max(0, now - startedAt) % period / period;
-  return swingDirection * swingAmplitude * Math.sin(2 * Math.PI * phase);
+  return swingDirection * swingAmplitude * Math.sin(2 * Math.PI * phaseAt(now));
+}
+
+function updateLatches(now) {
+  const latch = levels[levelIndex].latch;
+  let index = -1;
+  let state = '';
+  if (running && latch) {
+    const elapsed = Math.max(0, now - startedAt);
+    const cycleTime = elapsed % latch.cycle;
+    const closesAt = latch.cycle - latch.closed;
+    index = Math.floor(elapsed / latch.cycle) % pans.length;
+    state = cycleTime >= closesAt ? 'closed' : cycleTime >= closesAt - 700 ? 'warning' : '';
+  }
+  pans.forEach((pan, panIndex) => {
+    const next = panIndex === index ? state : '';
+    if (pan.element.dataset.latch === next) return;
+    pan.element.dataset.latch = next;
+    pan.latchLabel.textContent = next === 'closed' ? 'Закрыта' : next === 'warning' ? 'Скоро закроется' : '';
+  });
 }
 
 function swingTarget(angle) {
@@ -255,23 +296,33 @@ function updateFlight(now) {
   const shownAngle = reducedMotion.matches ? { left: -38, right: 38 }[aim] ?? 0 : angle;
   flight.style.setProperty('--swing-angle', `${shownAngle}deg`);
   if (flight.dataset.aim !== aim) flight.dataset.aim = aim;
+  updateLatches(now);
+  const target = pans.find((pan) => pan.side === aim);
+  flight.toggleAttribute('data-blocked', target?.element.dataset.latch === 'closed');
 }
 
-function renderPendulumWeight() {
+function renderPendulumWeight(now = performance.now()) {
   const value = selectedSlot === null ? incoming?.value : table[selectedSlot];
+  updateSwingLoad(now, value);
   flightMarker.replaceChildren(...(value === undefined ? [] : [createWeight(value)]));
 }
 
-function showIncoming() {
+function showIncoming(now) {
   incomingLabel.textContent = incoming?.value ?? '—';
-  renderPendulumWeight();
+  nextWeightLabel.textContent = nextWeight ?? '—';
+  renderPendulumWeight(now);
+}
+
+function randomWeight() {
+  const [min, max] = levels[levelIndex].range;
+  return min + Math.floor(Math.random() * (max - min + 1));
 }
 
 function spawnWeight(now) {
-  const [min, max] = levels[levelIndex].range;
-  const value = min + Math.floor(Math.random() * (max - min + 1));
+  const value = nextWeight ?? randomWeight();
+  nextWeight = randomWeight();
   incoming = { value, startedAt: now };
-  showIncoming();
+  showIncoming(now);
   updateFlight(now);
 }
 
@@ -335,6 +386,7 @@ function updateScale(now) {
 function renderTable() {
   storeButton.disabled = !running;
   retrieveButton.disabled = !running;
+  growButton.disabled = !running || selectedSlot === null || grownSlots[selectedSlot];
 
   slots.forEach((slot, index) => {
     const value = table[index];
@@ -420,6 +472,7 @@ function resumeRound() {
   const pauseDuration = now - pausedAt;
   startedAt += pauseDuration;
   incoming.startedAt += pauseDuration;
+  swingOrigin += pauseDuration;
   scaleMotion.lastFrame = now;
   pausedAt = null;
   pauseDialog.close();
@@ -432,6 +485,7 @@ function resetRound(play) {
   cancelAnimationFrame(frameId);
   arena.querySelectorAll('.dropping-weight').forEach((weight) => weight.remove());
   table.fill(null);
+  grownSlots.fill(false);
   pans.forEach((pan, index) => {
     pan.base = levels[levelIndex].initialWeights[index];
     pan.total = pan.base;
@@ -439,7 +493,11 @@ function resetRound(play) {
   });
   selectedSlot = null;
   incoming = null;
+  nextWeight = null;
   startedAt = performance.now();
+  swingOrigin = startedAt;
+  swingPhase = 0;
+  swingPeriod = levels[levelIndex].swing.period;
   running = play;
   lives = initialLives;
   livesLabel.textContent = lives;
@@ -456,7 +514,7 @@ function resetRound(play) {
   } else {
     startButton.disabled = false;
     startButton.textContent = 'Начать игру';
-    showIncoming();
+    showIncoming(startedAt);
     updateFlight(startedAt);
   }
   updateTimer(startedAt);
@@ -473,8 +531,9 @@ function stopRound(now, landedPan) {
   running = false;
   incoming = null;
   selectedSlot = null;
+  nextWeight = null;
   updateTimer(now);
-  showIncoming();
+  showIncoming(now);
   updateFlight(now);
   renderTable();
   renderPans(landedPan);
@@ -557,6 +616,10 @@ function releaseWeight() {
     status.textContent = 'Дождись подсветки чаши.';
     return;
   }
+  if (pan.element.dataset.latch === 'closed') {
+    status.textContent = 'Чаша на защёлке. Дождись, пока она откроется.';
+    return;
+  }
   const value = fromTable ? table[selectedSlot] : incoming.value;
   animateDrop(pan, value);
   pan.weights.push(value);
@@ -587,6 +650,7 @@ function useSlot(index) {
   if (table[index] === null) {
     if (previous !== incoming) return;
     table[index] = incoming.value;
+    grownSlots[index] = false;
     selectedSlot = null;
     spawnWeight(now);
   } else {
@@ -595,6 +659,16 @@ function useSlot(index) {
   }
   renderTable();
   showMoveHint();
+}
+
+function growStoredWeight() {
+  const now = performance.now();
+  if (!syncRound(now) || selectedSlot === null || grownSlots[selectedSlot]) return;
+  table[selectedSlot] += 1;
+  grownSlots[selectedSlot] = true;
+  renderTable();
+  renderPendulumWeight(now);
+  status.textContent = 'Вес гири увеличен до ' + table[selectedSlot] + '.';
 }
 
 function storeIncoming() {
@@ -669,6 +743,7 @@ pauseDialog.addEventListener('cancel', (event) => {
 });
 storeButton.addEventListener('click', storeIncoming);
 retrieveButton.addEventListener('click', selectStoredWeight);
+growButton.addEventListener('click', growStoredWeight);
 releaseButton.addEventListener('click', releaseWeight);
 skipButton.addEventListener('click', () => {
   const now = performance.now();
@@ -681,6 +756,7 @@ const shortcuts = {
   ' ': releaseWeight,
   '3': storeIncoming,
   '4': selectStoredWeight,
+  '5': growStoredWeight,
 };
 
 document.addEventListener('keydown', (event) => {

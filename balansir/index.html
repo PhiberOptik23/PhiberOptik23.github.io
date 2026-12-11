@@ -54,6 +54,7 @@
             <div class="flight-data">
               <span>Текущая гиря <strong id="incoming-label">—</strong></span>
               <div id="flight-meter" class="flight-meter" aria-hidden="true"></div>
+              <span class="flight-next">Следующая <strong id="next-weight">—</strong></span>
             </div>
             <button id="release" class="release" type="button" aria-keyshortcuts="Space" disabled>Отпустить гирю</button>
           </div>
@@ -73,16 +74,19 @@
             <span class="pan-label">Левая чаша</span>
             <strong id="left-total">0</strong>
             <span id="left-weights" class="pan-weights">—</span>
+            <span id="left-latch" class="latch-state"></span>
           </div>
           <div id="center-pan" class="pan" hidden>
             <span class="pan-label">Средняя чаша</span>
             <strong id="center-total">0</strong>
             <span id="center-weights" class="pan-weights">—</span>
+            <span id="center-latch" class="latch-state"></span>
           </div>
           <div id="right-pan" class="pan">
             <span class="pan-label">Правая чаша</span>
             <strong id="right-total">0</strong>
             <span id="right-weights" class="pan-weights">—</span>
+            <span id="right-latch" class="latch-state"></span>
           </div>
         </div>
       </div>
@@ -97,6 +101,7 @@
         <div class="reserve-actions">
           <button id="store" class="reserve-action" type="button" aria-keyshortcuts="3" disabled>В запас</button>
           <button id="retrieve" class="reserve-action" type="button" aria-keyshortcuts="4" disabled>Из запаса</button>
+          <button id="grow" class="reserve-action" type="button" aria-keyshortcuts="5" aria-label="Увеличить выбранную гирю на один" title="Один раз для каждой гири" disabled>+1</button>
           <button id="skip" class="skip" type="button" aria-label="Пропустить гирю за одну жизнь" disabled>Пропуск −1</button>
         </div>
         <p id="status" class="status" role="status"></p>
@@ -122,6 +127,7 @@
             <li><kbd>Пробел</kbd> Отпустить гирю</li>
             <li><kbd>3</kbd> Положить в запас</li>
             <li><kbd>4</kbd> Выбрать из запаса</li>
+            <li><kbd>5</kbd> Увеличить выбранную гирю</li>
             <li><kbd>Esc</kbd> Пауза или продолжение</li>
           </ul>
         </details>
