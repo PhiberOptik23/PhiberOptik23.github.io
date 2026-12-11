@@ -345,14 +345,16 @@ function spawnWeight(now) {
 }
 
 function loseWeight(now) {
-  lives -= 1;
-  livesLabel.textContent = lives;
-  if (lives === 0) {
-    loseRound(now, 'Жизни закончились');
-    return;
+  if (!adminMode) {
+    lives -= 1;
+    livesLabel.textContent = lives;
+    if (lives === 0) {
+      loseRound(now, 'Жизни закончились');
+      return;
+    }
   }
   spawnWeight(now);
-  status.textContent = 'Гиря потеряна. −1 жизнь.';
+  status.textContent = adminMode ? 'Гиря пропущена.' : 'Гиря потеряна. −1 жизнь.';
 }
 
 function syncRound(now) {
@@ -530,6 +532,8 @@ function resetRound(play) {
   profileButton.disabled = play;
   pauseButton.disabled = !play;
   skipButton.disabled = !play;
+  skipButton.textContent = adminMode ? 'Пропустить' : 'Пропуск −1';
+  skipButton.setAttribute('aria-label', adminMode ? 'Пропустить гирю' : 'Пропустить гирю за одну жизнь');
   releaseButton.disabled = !play;
   if (play) {
     updateRestartButton(startedAt);
