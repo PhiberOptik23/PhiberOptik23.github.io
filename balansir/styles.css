@@ -617,3 +617,5 @@ h1 {
   .reserve-actions #grow { flex: 0 0 2.75rem; }
   .reserve-actions button { min-width: 0; }
 }
+
+#admin[aria-pressed="true"] { background: var(--brass); color: #251b0e; }

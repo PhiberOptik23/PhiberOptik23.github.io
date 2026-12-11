@@ -2,6 +2,7 @@ const normalSwing = { period: 2400, threshold: 16 };
 const roundDuration = 60000;
 const initialLives = 3;
 const restartCooldown = 3000;
+const reserveCooldown = 1000;
 const unlockAllLevels = true;
 const levels = [
   { id: 'intro', title: 'Знакомство', range: [1, 5], initialWeights: [0, 0], flightDuration: 4000, swing: normalSwing },
@@ -30,6 +31,8 @@ const retrieveButton = document.querySelector('#retrieve');
 const growButton = document.querySelector('#grow');
 const nextWeightLabel = document.querySelector('#next-weight');
 const timer = document.querySelector('#timer');
+const timerCaption = document.querySelector('#timer-caption');
+const adminButton = document.querySelector('#admin');
 const livesLabel = document.querySelector('#lives');
 const profileButton = document.querySelector('#profile');
 const profileDialog = document.querySelector('#profile-dialog');
@@ -83,6 +86,8 @@ let swingPhase = 0;
 let swingOrigin = 0;
 let swingPeriod = normalSwing.period;
 let selectedSlot = null;
+let reserveReadyAt = 0;
+let adminMode = false;
 let incoming = null;
 let nextWeight = null;
 let startedAt = 0;
@@ -205,7 +210,7 @@ function chooseLevel(index, play = false) {
   allPans[1].element.hidden = !hasCenterPan;
   centerHanger.hidden = !hasCenterPan;
   apparatus.toggleAttribute('data-three-pans', hasCenterPan);
-  apparatus.toggleAttribute('data-latches', Boolean(latch));
+  apparatus.toggleAttribute('data-latches', Boolean(latch) && !adminMode);
   levelRules.textContent = `Гири ${range[0]}–${range[1]} · ${flightDuration / 1000} с на гирю`;
   flight.style.setProperty('--release-angle', `${swing.threshold}deg`);
   resetRound(play);
@@ -228,12 +233,14 @@ function formatTime(milliseconds) {
 }
 
 function updateTimer(now) {
-  const remaining = Math.max(0, roundDuration - Math.max(0, now - startedAt));
-  const time = formatTime(Math.ceil(remaining / 100) * 100);
+  const elapsed = Math.max(0, now - startedAt);
+  const remaining = Math.max(0, roundDuration - elapsed);
+  const time = formatTime(adminMode ? elapsed : Math.ceil(remaining / 100) * 100);
   if (timer.textContent !== time) timer.textContent = time;
 }
 
 function restartWait(now) {
+  if (adminMode) return 0;
   return Math.max(0, Math.ceil((startedAt + restartCooldown - now) / 1000));
 }
 
@@ -242,6 +249,17 @@ function updateRestartButton(now) {
   const label = wait > 0 ? `Заново через ${wait} с` : 'Начать заново';
   if (startButton.textContent !== label) startButton.textContent = label;
   startButton.disabled = wait > 0;
+}
+
+function reserveWait(now) {
+  return adminMode ? 0 : Math.max(0, Math.ceil((reserveReadyAt - now) / 1000));
+}
+
+function updateReserveButton(now) {
+  const wait = running ? reserveWait(now) : 0;
+  retrieveButton.disabled = !running || wait > 0;
+  const label = wait > 0 ? 'Запас · ' + wait + ' с' : 'Из запаса';
+  if (retrieveButton.textContent !== label) retrieveButton.textContent = label;
 }
 
 function phaseAt(now) {
@@ -264,7 +282,7 @@ function updateLatches(now) {
   const latch = levels[levelIndex].latch;
   let index = -1;
   let state = '';
-  if (running && latch) {
+  if (running && latch && !adminMode) {
     const elapsed = Math.max(0, now - startedAt);
     const cycleTime = elapsed % latch.cycle;
     const closesAt = latch.cycle - latch.closed;
@@ -339,6 +357,7 @@ function loseWeight(now) {
 
 function syncRound(now) {
   if (!running || pausedAt !== null) return false;
+  if (adminMode) return true;
   const deadline = startedAt + roundDuration;
   const duration = levels[levelIndex].flightDuration;
   let expiresAt = incoming.startedAt + duration;
@@ -385,7 +404,7 @@ function updateScale(now) {
 
 function renderTable() {
   storeButton.disabled = !running;
-  retrieveButton.disabled = !running;
+  updateReserveButton(performance.now());
   growButton.disabled = !running || selectedSlot === null || grownSlots[selectedSlot];
 
   slots.forEach((slot, index) => {
@@ -443,6 +462,7 @@ function tick(now) {
   if (syncRound(now)) {
     updateTimer(now);
     updateRestartButton(now);
+    updateReserveButton(now);
     updateFlight(now);
   }
   const scaleMoving = updateScale(now);
@@ -457,6 +477,7 @@ function pauseRound() {
   cancelAnimationFrame(frameId);
   updateTimer(now);
   updateRestartButton(now);
+  updateReserveButton(now);
   updateFlight(now);
   updateScale(now);
   pausedAnimations = (arena.getAnimations?.({ subtree: true }) ?? [])
@@ -473,6 +494,7 @@ function resumeRound() {
   startedAt += pauseDuration;
   incoming.startedAt += pauseDuration;
   swingOrigin += pauseDuration;
+  if (reserveReadyAt > 0) reserveReadyAt += pauseDuration;
   scaleMotion.lastFrame = now;
   pausedAt = null;
   pauseDialog.close();
@@ -485,6 +507,9 @@ function resetRound(play) {
   cancelAnimationFrame(frameId);
   arena.querySelectorAll('.dropping-weight').forEach((weight) => weight.remove());
   table.fill(null);
+  reserveReadyAt = 0;
+  timerCaption.textContent = adminMode ? 'Админ' : 'Время';
+  flightMeter.hidden = adminMode;
   grownSlots.fill(false);
   pans.forEach((pan, index) => {
     pan.base = levels[levelIndex].initialWeights[index];
@@ -560,7 +585,7 @@ function loseRound(now, title) {
 function finishGame(now, landedPan) {
   stopRound(now, landedPan);
   const hasNextLevel = levelIndex + 1 < levels.length;
-  if (hasNextLevel && levelIndex === unlockedLevel) {
+  if (!adminMode && hasNextLevel && levelIndex === unlockedLevel) {
     unlockedLevel += 1;
     updateLevelOptions();
     saveValue(playerPrefix + 'unlockedLevel', String(unlockedLevel));
@@ -570,12 +595,14 @@ function finishGame(now, landedPan) {
     elapsedMs: Math.max(0, Math.floor(now - startedAt)),
     weightCount: pans.reduce((count, pan) => count + pan.weights.length, 0),
   };
-  resultRecord.hidden = !updateRecord(run);
+  resultRecord.hidden = adminMode || !updateRecord(run);
   renderRecords(recordsBody, records);
   resultTitle.textContent = 'Победа!';
   resultTime.textContent = `Время ${formatTime(run.elapsedMs)}`;
   resultScore.hidden = false;
-  resultScore.textContent = `Очки ${scoreRun(run)} · Гири ${run.weightCount}`;
+  resultScore.textContent = adminMode
+    ? 'Админ · Гири ' + run.weightCount
+    : `Очки ${scoreRun(run)} · Гири ${run.weightCount}`;
   result.hidden = false;
   const focusTarget = hasNextLevel ? nextLevelButton : startButton;
   focusTarget.focus({ preventScroll: true });
@@ -643,6 +670,22 @@ function releaseWeight() {
   showMoveHint();
 }
 
+function chooseReservedWeight(index, now) {
+  if (index !== null && reserveWait(now) > 0) {
+    status.textContent = 'Подожди секунду перед выбором следующей гири.';
+    return;
+  }
+  selectedSlot = index;
+  if (index !== null) {
+    incoming.startedAt = now;
+    reserveReadyAt = now + reserveCooldown;
+  }
+  renderTable();
+  renderPendulumWeight(now);
+  updateFlight(now);
+  showMoveHint();
+}
+
 function useSlot(index) {
   const now = performance.now();
   const previous = incoming;
@@ -654,8 +697,8 @@ function useSlot(index) {
     selectedSlot = null;
     spawnWeight(now);
   } else {
-    selectedSlot = selectedSlot === index ? null : index;
-    renderPendulumWeight();
+    chooseReservedWeight(selectedSlot === index ? null : index, now);
+    return;
   }
   renderTable();
   showMoveHint();
@@ -682,16 +725,14 @@ function storeIncoming() {
 }
 
 function selectStoredWeight() {
-  if (!syncRound(performance.now())) return;
+  const now = performance.now();
+  if (!syncRound(now)) return;
   const next = table.findIndex((value, index) => value !== null && index > (selectedSlot ?? -1));
   if (next === -1 && selectedSlot === null) {
     status.textContent = 'Запас пуст. Отправь в него гирьку из полёта.';
     return;
   }
-  selectedSlot = next === -1 ? null : next;
-  renderTable();
-  renderPendulumWeight();
-  showMoveHint();
+  chooseReservedWeight(next === -1 ? null : next, now);
 }
 
 levels.forEach(({ title }, index) => {
@@ -725,6 +766,13 @@ guestButton.addEventListener('click', () => {
   profileDialog.close();
 });
 document.querySelector('#close-profile').addEventListener('click', () => profileDialog.close());
+adminButton.addEventListener('click', () => {
+  if (running) return;
+  adminMode = !adminMode;
+  adminButton.setAttribute('aria-pressed', String(adminMode));
+  document.querySelector('#admin-status').hidden = !adminMode;
+  chooseLevel(levelIndex);
+});
 
 levelSelect.addEventListener('change', () => chooseLevel(Number(levelSelect.value)));
 nextLevelButton.addEventListener('click', () => {

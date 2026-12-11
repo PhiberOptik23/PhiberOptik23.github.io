@@ -26,7 +26,7 @@
       </div>
       <div class="game-controls">
         <div class="timer">
-          <span>Время</span>
+          <span id="timer-caption">Время</span>
           <span id="timer" class="timer-value" role="timer">01:00.0</span>
         </div>
         <div class="lives">
@@ -168,8 +168,10 @@
         <div class="profile-actions">
           <button class="start" type="submit">Войти</button>
           <button id="guest" class="profile-button" type="button" hidden>Выйти</button>
+          <button id="admin" class="profile-button" type="button" aria-pressed="false">Админ</button>
           <button id="close-profile" class="profile-button" type="button">Закрыть</button>
         </div>
+        <p id="admin-status" role="status" hidden>Лимиты времени отключены. Рекорды не сохраняются.</p>
       </form>
     </dialog>
 
