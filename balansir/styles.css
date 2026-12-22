@@ -46,6 +46,8 @@ button:enabled, select { cursor: pointer; }
   margin-bottom: clamp(.85rem, 2vw, 1.45rem);
 }
 .game-title { min-width: 0; }
+.header-actions { display: flex; align-items: center; flex: none; gap: .25rem; }
+#sound[aria-pressed="false"] { color: var(--muted); }
 h1 {
   margin-bottom: .25rem;
   color: var(--ink);
@@ -147,6 +149,26 @@ h1 {
   border-top-color: var(--brass-dark);
   background: #1d2d24;
 }
+.training-guide:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: .25rem .8rem;
+  max-width: 51rem;
+  margin: 0 auto .85rem;
+  padding: .55rem .7rem;
+  border-inline-start: 2px solid var(--brass);
+  background: #18251e;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.training-guide strong { color: var(--brass-light); }
+.arena[data-training-action="store"] #store:enabled,
+.arena[data-training-action="retrieve"] #retrieve:enabled,
+.arena[data-training-action="remove"] #left-pan .pan-weight-button:enabled { outline: 1px solid var(--brass); outline-offset: 1px; }
+.arena[data-training-action="release"][data-training-side="left"] #left-pan,
+.arena[data-training-action="release"][data-training-side="right"] #right-pan { border-color: var(--brass-light); }
+
 .apparatus {
   --pan-gap: clamp(.7rem, 4vw, 3.1rem);
   --lever-length: calc((100cqw + var(--pan-gap)) / 4);
@@ -410,7 +432,33 @@ h1 {
   text-transform: uppercase;
 }
 .pan strong { font: 400 clamp(2rem, 4.6vw, 3.6rem)/1 var(--digits); }
-.pan-weights { min-height: 1.65rem; display: flex; align-items: center; gap: .16rem; color: var(--muted); font-size: .75rem; }
+.arena[data-victory] .pan { border-color: var(--brass-light); }
+.arena[data-victory] .scale-beam { background: linear-gradient(#ffe9b9, #c49c59); }
+.arena[data-victory] .scale-pivot { box-shadow: 0 0 0 3px #f5dc9f40; }
+.pan-weights {
+  display: flex;
+  align-items: center;
+  gap: .16rem;
+  min-height: 1.65rem;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  color: var(--muted);
+  font-size: .75rem;
+}
+.pan-weight-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: .2rem;
+  background: transparent;
+}
+.pan-weight-button:enabled:hover { background: #d7bc7738; }
+.pan-weight-button:focus-visible { outline-offset: -2px; }
 .pan .weight { width: 1.5rem; font-size: .78rem; }
 .apparatus:has(.flight[data-aim="left"]) #left-pan:not([data-latch="closed"]),
 .apparatus[data-three-pans]:has(.flight[data-aim="center"]) #center-pan:not([data-latch="closed"]),
@@ -470,8 +518,75 @@ h1 {
 }
 .result strong { display: block; font: 700 clamp(1.7rem, 4.8vw, 2.65rem)/1.1 var(--display); }
 .result span:not([hidden], :empty) { display: block; margin-top: .4rem; color: var(--muted); }
-.result .result-record { color: var(--brass-light); font-weight: 700; }
+.result .result-record { font-weight: 600; }
+.result .result-record.is-record:not([hidden]) { color: var(--brass-light); }
 .next-level { margin-top: 1rem; }
+
+.result[data-outcome="win"] {
+  border-color: var(--brass);
+  background: radial-gradient(ellipse at 50% 0, #3c3825 0, #202b20 52%, #152219 100%);
+  box-shadow: inset 0 0 0 4px #d5b8791a, 0 .65rem 2rem #080c09b3;
+}
+.result[data-outcome="win"]:not([hidden]) { animation: victory-panel .46s cubic-bezier(.2, .75, .3, 1) both; }
+.result[data-outcome="win"] strong { color: var(--brass-light); }
+
+@keyframes victory-panel {
+  0% { opacity: .35; transform: translateY(.95rem) scale(.93); }
+  70% { opacity: 1; transform: translateY(-.1rem) scale(1.015); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.victory-burst {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+.result[data-outcome="win"]:not([hidden]) + .victory-burst { display: block; }
+.victory-burst span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: .32rem;
+  height: .85rem;
+  border-radius: .08rem;
+  background: var(--piece-color, #eac57b);
+  opacity: 0;
+  animation: victory-piece 1.15s var(--delay, 0ms) cubic-bezier(.14, .72, .3, 1) both;
+}
+.victory-burst span:nth-child(3n + 2) { --piece-color: #9dcbb0; --delay: 65ms; }
+.victory-burst span:nth-child(3n) { --piece-color: #d18873; --delay: 110ms; border-radius: 50%; }
+.victory-burst span:nth-child(1) { --x: 15%; --y: 29%; --rotation: -125deg; }
+.victory-burst span:nth-child(2) { --x: 28%; --y: 18%; --rotation: 160deg; }
+.victory-burst span:nth-child(3) { --x: 38%; --y: 30%; --rotation: -220deg; }
+.victory-burst span:nth-child(4) { --x: 65%; --y: 24%; --rotation: 160deg; }
+.victory-burst span:nth-child(5) { --x: 78%; --y: 19%; --rotation: -150deg; }
+.victory-burst span:nth-child(6) { --x: 88%; --y: 37%; --rotation: 220deg; }
+.victory-burst span:nth-child(7) { --x: 10%; --y: 65%; --rotation: -175deg; }
+.victory-burst span:nth-child(8) { --x: 25%; --y: 78%; --rotation: 135deg; }
+.victory-burst span:nth-child(9) { --x: 41%; --y: 85%; --rotation: -195deg; }
+.victory-burst span:nth-child(10) { --x: 61%; --y: 80%; --rotation: 215deg; }
+.victory-burst span:nth-child(11) { --x: 80%; --y: 73%; --rotation: -140deg; }
+.victory-burst span:nth-child(12) { --x: 92%; --y: 61%; --rotation: 185deg; }
+
+@keyframes victory-piece {
+  0% { opacity: 0; transform: scale(.35) rotate(0); }
+  16% { opacity: 1; }
+  68% { opacity: .9; }
+  100% {
+    top: var(--y);
+    left: var(--x);
+    opacity: 0;
+    transform: scale(1) rotate(var(--rotation));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result[data-outcome="win"]:not([hidden]) { animation: none; }
+  .result[data-outcome="win"]:not([hidden]) + .victory-burst { display: none; }
+}
 
 .records { margin-top: clamp(.85rem, 2vw, 1.5rem); }
 .records-header {
@@ -573,7 +688,8 @@ h1 {
   .game { width: calc(100% - 1.25rem); padding-top: .85rem; }
   h1 { font-size: clamp(1.35rem, 6.3vw, 2rem); }
   .description { font-size: .875rem; }
-  #profile { padding-inline: .55rem; font-size: .875rem; }
+  .header-actions .profile-button { padding-inline: .4rem; font-size: .8rem; }
+  .training-guide:not([hidden]) { grid-template-columns: 1fr; gap: .15rem; margin-bottom: .65rem; }
   .level-controls { gap: .1rem .5rem; }
   .level-controls select { padding-inline-start: .45rem; font-size: .875rem; }
   .level-controls p { font-size: .8rem; }

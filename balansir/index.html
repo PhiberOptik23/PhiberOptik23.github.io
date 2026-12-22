@@ -15,7 +15,10 @@
         <h1>БАЛАНСИР</h1>
         <p class="description">Уравновесь чаши за минимальное время.</p>
       </div>
-      <button id="profile" class="profile-button" type="button" aria-haspopup="dialog">Войти</button>
+      <div class="header-actions">
+        <button id="sound" class="profile-button" type="button" aria-pressed="true" aria-label="Звук">Звук</button>
+        <button id="profile" class="profile-button" type="button" aria-haspopup="dialog">Войти</button>
+      </div>
     </header>
 
     <div class="round-bar">
@@ -41,6 +44,10 @@
     </div>
 
     <section class="arena" aria-label="Игровое поле">
+      <div id="training-guide" class="training-guide" hidden>
+        <strong id="training-progress"></strong>
+        <p id="training-instruction" aria-live="polite"></p>
+      </div>
       <div class="apparatus">
         <div class="flight" data-aim="idle">
           <div class="flight-track" aria-hidden="true">
@@ -115,6 +122,11 @@
           <span id="result-record" class="result-record" hidden>Новый рекорд</span>
         </div>
         <button id="next-level" class="next-level" type="button" hidden>Следующий уровень</button>
+      </div>
+      <div class="victory-burst" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
       </div>
     </section>
 

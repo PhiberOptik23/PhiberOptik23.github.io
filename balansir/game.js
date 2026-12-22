@@ -3,9 +3,32 @@ const roundDuration = 60000;
 const initialLives = 3;
 const restartCooldown = 3000;
 const reserveCooldown = 1000;
+const victoryDuration = 760;
 const unlockAllLevels = true;
+const soundFiles = {
+  place: './sounds/place.mp3',
+  swing: './sounds/swing.mp3',
+  win: './sounds/win.mp3',
+  lose: './sounds/lose.mp3',
+};
+const trainingLevel = {
+  title: 'Тренировка',
+  range: [2, 2],
+  initialWeights: [0, 0],
+  flightDuration: 4000,
+  swing: normalSwing,
+};
+const trainingSteps = [
+  { action: 'release', side: 'left', text: 'Дождись подсветки левой чаши и отпусти гирю. Можно нажать пробел.' },
+  { action: 'release', side: 'left', text: 'Отпусти ещё одну гирю в левую чашу. Её вес станет 4.' },
+  { action: 'store', text: 'Нажми «В запас» или 3, чтобы отложить текущую гирю.' },
+  { action: 'retrieve', text: 'Нажми на гирю в запасе, чтобы вернуть её на маятник.' },
+  { action: 'release', side: 'right', text: 'Когда подсветится правая чаша, отпусти в неё гирю из запаса.' },
+  { action: 'remove', side: 'left', text: 'Нажми на любую гирю в левой чаше. Вес на обеих чашах сравняется.' },
+];
+
 const levels = [
-  { id: 'intro', title: 'Знакомство', range: [1, 5], initialWeights: [0, 0], flightDuration: 4000, swing: normalSwing },
+  { id: 'intro', title: 'Знакомство', range: [1, 5], initialWeights: [0, 0], flightDuration: 10000, swing: normalSwing },
   { id: 'offset', title: 'Перевес', range: [1, 9], initialWeights: [10, 0], flightDuration: 3000, swing: normalSwing },
   { id: 'precision', title: 'Точный баланс', range: [1, 15], initialWeights: [0, 21], flightDuration: 2000, swing: normalSwing },
   { id: 'quick-swing', title: 'Быстрый взмах', range: [1, 20], initialWeights: [28, 0], flightDuration: 2000, swing: { period: 2000, threshold: 16 } },
@@ -19,6 +42,10 @@ const levels = [
 ];
 
 const startButton = document.querySelector('#start');
+const soundButton = document.querySelector('#sound');
+const trainingGuide = document.querySelector('#training-guide');
+const trainingProgress = document.querySelector('#training-progress');
+const trainingInstruction = document.querySelector('#training-instruction');
 const pauseButton = document.querySelector('#pause');
 const pauseDialog = document.querySelector('#pause-dialog');
 const levelSelect = document.querySelector('#level');
@@ -74,11 +101,15 @@ const scaleMotion = { angle: 0, velocity: 0, lastFrame: 0 };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const sessionStorageFallback = new Map();
 const playerKey = 'balansir.activePlayer';
+const soundKey = 'balansir.soundEnabled';
+const soundPlayers = new Map();
 const swingAmplitude = 48;
 let playerName = '';
 let playerPrefix = 'balansir.';
 let records = [];
 let levelIndex = 0;
+let trainingStep = 0;
+let soundEnabled = readSaved(soundKey) !== '0';
 let pans = [];
 let unlockedLevel = 0;
 let swingDirection = 1;
@@ -96,6 +127,45 @@ let pausedAt = null;
 let pausedAnimations = [];
 let lives = initialLives;
 let frameId;
+let placedWeightCount = 0;
+let lastSwingHalf = 0;
+let victoryMotion = null;
+
+function prepareSounds() {
+  if (!soundEnabled || soundPlayers.size) return;
+  for (const [event, path] of Object.entries(soundFiles)) {
+    const audio = new Audio(path);
+    audio.volume = event === 'swing' ? 0.3 : 0.65;
+    audio.muted = true;
+    const player = { audio, preparing: true };
+    soundPlayers.set(event, player);
+    audio.play().then(() => {
+      if (!player.preparing) return;
+      audio.pause();
+      audio.currentTime = 0;
+      audio.muted = false;
+      player.preparing = false;
+    }).catch(() => {
+      player.preparing = false;
+      audio.muted = false;
+    });
+  }
+}
+
+function playSound(event) {
+  const player = soundPlayers.get(event);
+  if (!soundEnabled || !player || player.audio.error) return;
+  player.preparing = false;
+  const { audio } = player;
+  audio.muted = false;
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+}
+
+function updateSoundButton() {
+  soundButton.setAttribute('aria-pressed', String(soundEnabled));
+  soundButton.textContent = soundEnabled ? 'Звук' : 'Звук выкл.';
+}
 
 function readSaved(key) {
   if (sessionStorageFallback.has(key)) return sessionStorageFallback.get(key);
@@ -137,7 +207,8 @@ function activatePlayer(name) {
   if (!classicRecordsPanel.hidden) renderRecords(document.querySelector('#classic-records-body'), classicRecords);
   renderRecords(recordsBody, records);
   updateLevelOptions();
-  chooseLevel(0);
+  const trainingComplete = readSaved(playerPrefix + 'trainingComplete') === '1';
+  chooseLevel(trainingComplete || lastCompleted >= 0 || unlockedLevel > 0 ? 0 : -1);
 }
 
 function scoreRun({ elapsedMs, weightCount }) {
@@ -167,11 +238,26 @@ function updateRecord(run) {
   const level = levels[levelIndex];
   const saved = readRecord(level);
   if (saved && isBetterRun(saved, records[levelIndex])) records[levelIndex] = saved;
-  if (!isBetterRun(run, records[levelIndex])) return false;
+  const previous = records[levelIndex];
+  if (!isBetterRun(run, previous)) return { previous, improved: false };
 
   records[levelIndex] = run;
   saveValue(playerPrefix + 'pendulum.record.' + level.id, JSON.stringify(run));
-  return true;
+  return { previous, improved: true };
+}
+
+function showRecordComparison(run) {
+  const { previous, improved } = updateRecord(run);
+  resultRecord.hidden = false;
+  resultRecord.classList.toggle('is-record', improved);
+  if (!previous) {
+    resultRecord.textContent = 'Первый рекорд';
+    return;
+  }
+  const difference = scoreRun(run) - scoreRun(previous);
+  if (difference > 0) resultRecord.textContent = 'Рекорд улучшен на ' + difference + ' оч.';
+  else if (difference < 0) resultRecord.textContent = 'До рекорда ' + Math.abs(difference) + ' оч.';
+  else resultRecord.textContent = improved ? 'Новый рекорд при тех же очках' : 'Столько же очков, сколько в рекорде';
 }
 
 function renderRecords(body, entries) {
@@ -195,25 +281,64 @@ function renderRecords(body, entries) {
 }
 
 function updateLevelOptions() {
-  Array.from(levelSelect.options).forEach((option, index) => {
-    option.disabled = !unlockAllLevels && index > unlockedLevel;
+  Array.from(levelSelect.options).forEach((option) => {
+    option.disabled = !unlockAllLevels && Number(option.value) > unlockedLevel;
   });
 }
 
+function inTraining() {
+  return levelIndex === -1;
+}
+
+function activeLevel() {
+  return inTraining() ? trainingLevel : levels[levelIndex];
+}
+
 function chooseLevel(index, play = false) {
-  if (!levels[index] || (!unlockAllLevels && index > unlockedLevel)) return;
+  if (index !== -1 && (!levels[index] || (!unlockAllLevels && index > unlockedLevel))) return;
   levelIndex = index;
   levelSelect.value = String(index);
-  const { range, flightDuration, swing, initialWeights, latch } = levels[index];
+  const { range, flightDuration, swing, initialWeights, latch } = activeLevel();
   const hasCenterPan = initialWeights.length === 3;
   pans = allPans.filter((pan) => pan.side !== 'center' || hasCenterPan);
   allPans[1].element.hidden = !hasCenterPan;
   centerHanger.hidden = !hasCenterPan;
   apparatus.toggleAttribute('data-three-pans', hasCenterPan);
   apparatus.toggleAttribute('data-latches', Boolean(latch) && !adminMode);
-  levelRules.textContent = `Гири ${range[0]}–${range[1]} · ${flightDuration / 1000} с на гирю`;
+  levelRules.textContent = inTraining()
+    ? 'Без таймера · 6 шагов'
+    : `Гири ${range[0]}–${range[1]} · ${flightDuration / 1000} с на гирю`;
   flight.style.setProperty('--release-angle', `${swing.threshold}deg`);
   resetRound(play);
+}
+
+function renderTrainingGuide() {
+  trainingGuide.hidden = !inTraining();
+  const step = running && inTraining() ? trainingSteps[trainingStep] : null;
+  arena.dataset.trainingAction = step?.action ?? '';
+  arena.dataset.trainingSide = step?.side ?? '';
+  if (!inTraining()) return;
+  if (step) {
+    trainingProgress.textContent = 'Шаг ' + (trainingStep + 1) + ' из ' + trainingSteps.length;
+    trainingInstruction.textContent = step.text;
+  } else {
+    trainingProgress.textContent = 'Тренировка';
+    trainingInstruction.textContent = trainingStep === trainingSteps.length
+      ? 'Чаши в равновесии.'
+      : 'Нажми «Начать игру», чтобы пройти тренировку.';
+  }
+}
+
+function advanceTraining(action, side) {
+  if (!inTraining()) return true;
+  const step = trainingSteps[trainingStep];
+  if (step.action !== action || (step.side && step.side !== side)) {
+    status.textContent = 'Выполни действие из подсказки.';
+    return false;
+  }
+  trainingStep += 1;
+  renderTrainingGuide();
+  return true;
 }
 
 function createWeight(value) {
@@ -240,7 +365,7 @@ function updateTimer(now) {
 }
 
 function restartWait(now) {
-  if (adminMode) return 0;
+  if (adminMode || inTraining()) return 0;
   return Math.max(0, Math.ceil((startedAt + restartCooldown - now) / 1000));
 }
 
@@ -252,7 +377,7 @@ function updateRestartButton(now) {
 }
 
 function reserveWait(now) {
-  return adminMode ? 0 : Math.max(0, Math.ceil((reserveReadyAt - now) / 1000));
+  return adminMode || inTraining() ? 0 : Math.max(0, Math.ceil((reserveReadyAt - now) / 1000));
 }
 
 function updateReserveButton(now) {
@@ -269,9 +394,9 @@ function phaseAt(now) {
 function updateSwingLoad(now, value) {
   swingPhase = phaseAt(now);
   swingOrigin = now;
-  const { swing, range } = levels[levelIndex];
+  const { swing, range } = activeLevel();
   const load = levelIndex >= 3 && value ? Math.min(1, (value - 1) / (range[1] - 1)) : 0;
-  swingPeriod = swing.period * (1 + 0.35 * load);
+  swingPeriod = swing.period * (1 + 0.3 * load * 5);
 }
 
 function swingAngle(now) {
@@ -279,7 +404,7 @@ function swingAngle(now) {
 }
 
 function updateLatches(now) {
-  const latch = levels[levelIndex].latch;
+  const latch = activeLevel().latch;
   let index = -1;
   let state = '';
   if (running && latch && !adminMode) {
@@ -298,14 +423,14 @@ function updateLatches(now) {
 }
 
 function swingTarget(angle) {
-  const threshold = levels[levelIndex].swing.threshold;
+  const threshold = activeLevel().swing.threshold;
   if (angle < -threshold) return 'left';
   if (angle > threshold) return 'right';
   return 'center';
 }
 
 function updateFlight(now) {
-  const duration = levels[levelIndex].flightDuration;
+  const duration = activeLevel().flightDuration;
   const elapsed = incoming ? now - incoming.startedAt : duration;
   const progress = Math.max(0, Math.min(elapsed / duration, 1));
   flightMeter.style.setProperty('--remaining', `${100 * (1 - progress)}%`);
@@ -332,7 +457,7 @@ function showIncoming(now) {
 }
 
 function randomWeight() {
-  const [min, max] = levels[levelIndex].range;
+  const [min, max] = activeLevel().range;
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
@@ -359,7 +484,7 @@ function loseWeight(now) {
 
 function syncRound(now) {
   if (!running || pausedAt !== null) return false;
-  if (adminMode) return true;
+  if (adminMode || inTraining()) return true;
   const deadline = startedAt + roundDuration;
   const duration = levels[levelIndex].flightDuration;
   let expiresAt = incoming.startedAt + duration;
@@ -407,7 +532,7 @@ function updateScale(now) {
 function renderTable() {
   storeButton.disabled = !running;
   updateReserveButton(performance.now());
-  growButton.disabled = !running || selectedSlot === null || grownSlots[selectedSlot];
+  growButton.disabled = !running || inTraining() || selectedSlot === null || grownSlots[selectedSlot];
 
   slots.forEach((slot, index) => {
     const value = table[index];
@@ -429,43 +554,56 @@ function renderTable() {
   });
 }
 
+function createPanWeight(value, index, landed) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'pan-weight-button';
+  button.dataset.index = index;
+  button.disabled = !running;
+  button.setAttribute('aria-label', (running ? 'Снять гирю весом ' : 'Гиря весом ') + value);
+  if (running) button.title = 'Снять гирю';
+  const weight = createWeight(value);
+  if (index === -1) weight.classList.add('weight-base');
+  if (landed) weight.classList.add('weight-landed');
+  button.append(weight);
+  return button;
+}
+
 function renderPans(landedPan) {
   pans.forEach((pan) => {
     pan.totalLabel.textContent = pan.total;
-    if (pan.weights.length === 0 && pan.base === 0) {
-      pan.weightsLabel.textContent = '—';
-      return;
-    }
-
-    const visibleWeights = pan.weights.slice(pan.base ? -2 : -3).map(createWeight);
-    if (pan === landedPan) visibleWeights.at(-1).classList.add('weight-landed');
-    const hiddenCount = pan.weights.length - visibleWeights.length;
-    if (hiddenCount > 0) visibleWeights.unshift(`+${hiddenCount}`);
-    if (pan.base > 0) {
-      const base = createWeight(pan.base);
-      base.classList.add('weight-base');
-      const label = document.createElement('span');
-      label.className = 'visually-hidden';
-      label.textContent = `Стартовый груз ${pan.base}`;
-      visibleWeights.unshift(base, label);
-    }
-    pan.weightsLabel.replaceChildren(...visibleWeights);
+    const strip = pan.weightsLabel;
+    const scrollPosition = strip.scrollLeft;
+    const weights = pan.weights.map((value, index) =>
+      createPanWeight(value, index, pan === landedPan && index === pan.weights.length - 1));
+    if (pan.base > 0) weights.unshift(createPanWeight(pan.base, -1, false));
+    strip.replaceChildren(...(weights.length ? weights : ['—']));
+    strip.scrollLeft = pan === landedPan ? strip.scrollWidth : scrollPosition;
   });
 }
 
 function showMoveHint() {
   status.textContent = selectedSlot === null
-    ? ''
+    ? (running && !inTraining() ? 'Нажми на гирю на чаше, чтобы снять её.' : '')
     : `На маятнике гиря из запаса, вес ${table[selectedSlot]}.`;
 }
 
 function tick(now) {
   if (pausedAt !== null) return;
+  if (victoryMotion) {
+    animateVictory(now);
+    return;
+  }
   if (syncRound(now)) {
     updateTimer(now);
     updateRestartButton(now);
     updateReserveButton(now);
     updateFlight(now);
+    const swingHalf = Math.floor(phaseAt(now) * 2 + 0.5) % 2;
+    if (swingHalf !== lastSwingHalf) {
+      lastSwingHalf = swingHalf;
+      playSound('swing');
+    }
   }
   const scaleMoving = updateScale(now);
   if (running || scaleMoving) frameId = requestAnimationFrame(tick);
@@ -507,14 +645,20 @@ function resumeRound() {
 
 function resetRound(play) {
   cancelAnimationFrame(frameId);
+  victoryMotion = null;
+  arena.removeAttribute('data-victory');
   arena.querySelectorAll('.dropping-weight').forEach((weight) => weight.remove());
   table.fill(null);
+  trainingStep = 0;
+  placedWeightCount = 0;
+  lastSwingHalf = 0;
   reserveReadyAt = 0;
-  timerCaption.textContent = adminMode ? 'Админ' : 'Время';
-  flightMeter.hidden = adminMode;
+  timerCaption.textContent = inTraining() ? 'Тренировка' : adminMode ? 'Админ' : 'Время';
+  timer.hidden = inTraining();
+  flightMeter.hidden = adminMode || inTraining();
   grownSlots.fill(false);
   pans.forEach((pan, index) => {
-    pan.base = levels[levelIndex].initialWeights[index];
+    pan.base = activeLevel().initialWeights[index];
     pan.total = pan.base;
     pan.weights = [];
   });
@@ -524,18 +668,19 @@ function resetRound(play) {
   startedAt = performance.now();
   swingOrigin = startedAt;
   swingPhase = 0;
-  swingPeriod = levels[levelIndex].swing.period;
+  swingPeriod = activeLevel().swing.period;
   running = play;
   lives = initialLives;
   livesLabel.textContent = lives;
   result.hidden = true;
   profileButton.disabled = play;
   pauseButton.disabled = !play;
-  skipButton.disabled = !play;
+  skipButton.disabled = !play || inTraining();
   skipButton.textContent = adminMode ? 'Пропустить' : 'Пропуск −1';
   skipButton.setAttribute('aria-label', adminMode ? 'Пропустить гирю' : 'Пропустить гирю за одну жизнь');
   releaseButton.disabled = !play;
   if (play) {
+    prepareSounds();
     updateRestartButton(startedAt);
     swingDirection = Math.random() < 0.5 ? -1 : 1;
     spawnWeight(startedAt);
@@ -553,6 +698,7 @@ function resetRound(play) {
   drawScale();
   renderTable();
   renderPans();
+  renderTrainingGuide();
   showMoveHint();
 }
 
@@ -577,6 +723,8 @@ function stopRound(now, landedPan) {
 
 function loseRound(now, title) {
   stopRound(now);
+  playSound('lose');
+  result.dataset.outcome = 'loss';
   resultTitle.textContent = title;
   resultTime.textContent = '';
   resultScore.hidden = true;
@@ -595,43 +743,120 @@ function finishGame(now, landedPan) {
     saveValue(playerPrefix + 'unlockedLevel', String(unlockedLevel));
   }
   nextLevelButton.hidden = !hasNextLevel;
+  nextLevelButton.textContent = inTraining() ? 'К первому уровню' : 'Следующий уровень';
   const run = {
     elapsedMs: Math.max(0, Math.floor(now - startedAt)),
-    weightCount: pans.reduce((count, pan) => count + pan.weights.length, 0),
+    weightCount: placedWeightCount,
   };
-  resultRecord.hidden = adminMode || !updateRecord(run);
-  renderRecords(recordsBody, records);
-  resultTitle.textContent = 'Победа!';
-  resultTime.textContent = `Время ${formatTime(run.elapsedMs)}`;
-  resultScore.hidden = false;
+  resultRecord.hidden = adminMode || inTraining();
+  if (inTraining()) saveValue(playerPrefix + 'trainingComplete', '1');
+  if (!resultRecord.hidden) {
+    showRecordComparison(run);
+    renderRecords(recordsBody, records);
+  }
+  playSound('win');
+  resultTitle.textContent = inTraining() ? 'Тренировка пройдена' : 'Победа!';
+  resultTime.textContent = inTraining() ? '' : `Время ${formatTime(run.elapsedMs)}`;
+  resultScore.hidden = inTraining();
   resultScore.textContent = adminMode
     ? 'Админ · Гири ' + run.weightCount
     : `Очки ${scoreRun(run)} · Гири ${run.weightCount}`;
+  scaleMotion.velocity = 0;
+  if (reducedMotion.matches) {
+    scaleMotion.angle = 0;
+    drawScale();
+    showVictoryResult();
+    return;
+  }
+
+  victoryMotion = { startedAt: now, initialAngle: scaleMotion.angle };
+  arena.setAttribute('data-victory', '');
+  startButton.disabled = true;
+  profileButton.disabled = true;
+  cancelAnimationFrame(frameId);
+  frameId = requestAnimationFrame(tick);
+}
+
+function animateVictory(now) {
+  const { startedAt, initialAngle } = victoryMotion;
+  const progress = Math.max(0, Math.min(1, (now - startedAt) / victoryDuration));
+  const remaining = 1 - progress;
+  const direction = initialAngle > 0 ? -1 : 1;
+  const swing = direction * 4.5 * Math.sin(progress * 3 * Math.PI) * remaining ** 2;
+  const angle = initialAngle * remaining ** 3 + swing;
+  scaleMotion.angle = Math.max(-8, Math.min(8, angle));
+  drawScale();
+
+  if (progress === 1) {
+    showVictoryResult();
+    return;
+  }
+  frameId = requestAnimationFrame(tick);
+}
+
+function showVictoryResult() {
+  victoryMotion = null;
+  arena.removeAttribute('data-victory');
+  result.dataset.outcome = 'win';
   result.hidden = false;
-  const focusTarget = hasNextLevel ? nextLevelButton : startButton;
+  startButton.disabled = false;
+  profileButton.disabled = false;
+  const focusTarget = nextLevelButton.hidden ? startButton : nextLevelButton;
   focusTarget.focus({ preventScroll: true });
 }
 
-function animateDrop(pan, value) {
-  if (reducedMotion.matches || typeof flightMarker.animate !== 'function') return;
-  const source = flightMarker.firstElementChild.getBoundingClientRect();
-  const destination = pan.element.getBoundingClientRect();
+function animateWeightFall(weight, destinationX, destinationY, scale) {
+  if (reducedMotion.matches || typeof weight.animate !== 'function') return;
+  const source = weight.getBoundingClientRect();
   const field = arena.getBoundingClientRect();
-  const dx = destination.left + destination.width / 2 - (source.left + source.width / 2);
-  const dy = destination.top + 10 - (source.top + source.height / 2);
-  const ghost = createWeight(value);
+  const dx = destinationX - (source.left + source.width / 2);
+  const dy = destinationY - (source.top + source.height / 2);
+  const ghost = weight.cloneNode(true);
+  ghost.classList.remove('weight-landed');
   ghost.classList.add('dropping-weight');
   Object.assign(ghost.style, {
     left: `${source.left - field.left - arena.clientLeft}px`,
     top: `${source.top - field.top - arena.clientTop}px`,
     width: `${source.width}px`,
+    fontSize: getComputedStyle(weight).fontSize,
   });
   arena.append(ghost);
   const animation = ghost.animate([
     { transform: 'translate(0, 0)', opacity: 1 },
-    { transform: `translate(${dx}px, ${dy}px) scale(.5)`, opacity: 0 },
+    { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 0 },
   ], { duration: 230, easing: 'cubic-bezier(.42, 0, .95, .7)' });
   animation.onfinish = () => ghost.remove();
+}
+
+function checkBalance(now, landedPan) {
+  const target = pans[0].total;
+  if (target <= 0 || !pans.every(({ total }) => total === target)) return false;
+  finishGame(now, landedPan);
+  return true;
+}
+
+function removePanWeight(pan, button) {
+  const now = performance.now();
+  if (!syncRound(now)) return;
+  const index = Number(button.dataset.index);
+  const value = index === -1 ? pan.base : pan.weights[index];
+  if (!value || !advanceTraining('remove', pan.side)) return;
+
+  const weight = button.firstElementChild;
+  const source = weight.getBoundingClientRect();
+  animateWeightFall(weight, source.left + source.width / 2, pan.element.getBoundingClientRect().bottom + 56, 0.85);
+  if (index === -1) pan.base = 0;
+  else pan.weights.splice(index, 1);
+  pan.total -= value;
+
+  const restoreFocus = document.activeElement === button;
+  if (checkBalance(now)) return;
+  renderPans();
+  status.textContent = 'Снята гиря весом ' + value + '.';
+  if (restoreFocus) {
+    const next = pan.weightsLabel.children[Math.max(0, index)] ?? pan.weightsLabel.lastElementChild ?? releaseButton;
+    next.focus({ preventScroll: true });
+  }
 }
 
 function releaseWeight() {
@@ -651,9 +876,13 @@ function releaseWeight() {
     status.textContent = 'Чаша на защёлке. Дождись, пока она откроется.';
     return;
   }
+  if (!advanceTraining('release', pan.side)) return;
   const value = fromTable ? table[selectedSlot] : incoming.value;
-  animateDrop(pan, value);
+  const destination = pan.element.getBoundingClientRect();
+  animateWeightFall(flightMarker.firstElementChild, destination.left + destination.width / 2, destination.top + 10, 0.5);
+  playSound('place');
   pan.weights.push(value);
+  placedWeightCount += 1;
   pan.total += value;
   const direction = pan.side === 'center' ? 0 : pan.side === 'left' ? -1 : 1;
   scaleMotion.velocity += direction * Math.min(value, 15) * 1.8;
@@ -665,10 +894,7 @@ function releaseWeight() {
     renderPendulumWeight();
   }
 
-  if (pans[0].total > 0 && pans.every(({ total }) => total === pans[0].total)) {
-    finishGame(now, pan);
-    return;
-  }
+  if (checkBalance(now, pan)) return;
   if (!fromTable) spawnWeight(now);
   renderPans(pan);
   showMoveHint();
@@ -679,6 +905,7 @@ function chooseReservedWeight(index, now) {
     status.textContent = 'Подожди секунду перед выбором следующей гири.';
     return;
   }
+  if (index !== null && !advanceTraining('retrieve')) return;
   selectedSlot = index;
   if (index !== null) {
     incoming.startedAt = now;
@@ -695,7 +922,7 @@ function useSlot(index) {
   const previous = incoming;
   if (!syncRound(now)) return;
   if (table[index] === null) {
-    if (previous !== incoming) return;
+    if (previous !== incoming || !advanceTraining('store')) return;
     table[index] = incoming.value;
     grownSlots[index] = false;
     selectedSlot = null;
@@ -710,7 +937,7 @@ function useSlot(index) {
 
 function growStoredWeight() {
   const now = performance.now();
-  if (!syncRound(now) || selectedSlot === null || grownSlots[selectedSlot]) return;
+  if (inTraining() || !syncRound(now) || selectedSlot === null || grownSlots[selectedSlot]) return;
   table[selectedSlot] += 1;
   grownSlots[selectedSlot] = true;
   renderTable();
@@ -739,10 +966,20 @@ function selectStoredWeight() {
   chooseReservedWeight(next === -1 ? null : next, now);
 }
 
+levelSelect.add(new Option('0. ' + trainingLevel.title, '-1'));
 levels.forEach(({ title }, index) => {
   levelSelect.add(new Option(`${index + 1}. ${title}`, String(index)));
 });
 activatePlayer(normalizeNickname(readSaved(playerKey) ?? ''));
+updateSoundButton();
+
+soundButton.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  saveValue(soundKey, soundEnabled ? '1' : '0');
+  updateSoundButton();
+  if (soundEnabled) prepareSounds();
+  else soundPlayers.forEach(({ audio }) => audio.pause());
+});
 
 profileButton.addEventListener('click', () => {
   nicknameInput.value = playerName;
@@ -798,11 +1035,18 @@ retrieveButton.addEventListener('click', selectStoredWeight);
 growButton.addEventListener('click', growStoredWeight);
 releaseButton.addEventListener('click', releaseWeight);
 skipButton.addEventListener('click', () => {
+  if (inTraining()) return;
   const now = performance.now();
   const previous = incoming;
   if (syncRound(now) && previous === incoming) loseWeight(now);
 });
 slots.forEach((slot, index) => slot.addEventListener('click', () => useSlot(index)));
+allPans.forEach((pan) => {
+  pan.weightsLabel.addEventListener('click', (event) => {
+    const button = event.target.closest('.pan-weight-button');
+    if (button) removePanWeight(pan, button);
+  });
+});
 
 const shortcuts = {
   ' ': releaseWeight,
@@ -824,6 +1068,7 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (pausedAt !== null || event.target === levelSelect || !Object.hasOwn(shortcuts, event.key)) return;
+  if (event.key === ' ' && (event.target === soundButton || event.target.closest?.('.pan-weight-button'))) return;
 
   if (!running && !(event.repeat && event.key === ' ')) return;
   event.preventDefault();
