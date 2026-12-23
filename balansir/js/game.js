@@ -536,6 +536,7 @@ function renderTable() {
 
   slots.forEach((slot, index) => {
     const value = table[index];
+    slot.title = value !== null && !inTraining() && !grownSlots[index] ? 'Двойной клик по гире: +1' : '';
     slot.disabled = !running;
     if (value === null) {
       const empty = document.createElement('span');
@@ -1040,7 +1041,26 @@ skipButton.addEventListener('click', () => {
   const previous = incoming;
   if (syncRound(now) && previous === incoming) loseWeight(now);
 });
-slots.forEach((slot, index) => slot.addEventListener('click', () => useSlot(index)));
+slots.forEach((slot, index) => {
+  let wasSelected = false;
+  slot.addEventListener('click', (event) => {
+    // Перед dblclick браузер отправляет два click. Обрабатываем только первый.
+    if (event.detail > 1) return;
+    wasSelected = selectedSlot === index;
+    useSlot(index);
+  });
+  slot.addEventListener('dblclick', () => {
+    if (inTraining() || table[index] === null || !syncRound(performance.now())) return;
+    // Если первый клик снял выбор, возвращаем его без сброса таймера.
+    if (wasSelected && selectedSlot === null) {
+      selectedSlot = index;
+      renderTable();
+      renderPendulumWeight();
+      showMoveHint();
+    }
+    if (selectedSlot === index) growStoredWeight();
+  });
+});
 allPans.forEach((pan) => {
   pan.weightsLabel.addEventListener('click', (event) => {
     const button = event.target.closest('.pan-weight-button');
