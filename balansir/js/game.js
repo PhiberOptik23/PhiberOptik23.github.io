@@ -24,7 +24,7 @@ const trainingSteps = [
   { action: 'store', text: 'Нажми «В запас» или 3, чтобы отложить текущую гирю.' },
   { action: 'retrieve', text: 'Нажми на гирю в запасе, чтобы вернуть её на маятник.' },
   { action: 'release', side: 'right', text: 'Когда подсветится правая чаша, отпусти в неё гирю из запаса.' },
-  { action: 'remove', side: 'left', text: 'Нажми на любую гирю в левой чаше. Вес на обеих чашах сравняется.' },
+  { action: 'remove', side: 'left', text: 'Перетащи любую гирю за край левой чаши. Вес на обеих чашах сравняется.' },
 ];
 
 const levels = [
@@ -117,6 +117,8 @@ let swingPhase = 0;
 let swingOrigin = 0;
 let swingPeriod = normalSwing.period;
 let selectedSlot = null;
+let hoveredSlot = null;
+let drag = null;
 let reserveReadyAt = 0;
 let adminMode = false;
 let incoming = null;
@@ -529,7 +531,22 @@ function updateScale(now) {
   return false;
 }
 
+function renderPreview() {
+  const value = running && pausedAt === null && hoveredSlot !== null ? table[hoveredSlot] : null;
+  for (const pan of pans) {
+    if (value === null) {
+      delete pan.element.dataset.preview;
+      pan.element.removeAttribute('data-balance');
+      continue;
+    }
+    const sum = pan.total + value;
+    pan.element.dataset.preview = '+' + value + ' = ' + sum;
+    pan.element.toggleAttribute('data-balance', pans.every(other => other === pan || other.total === sum));
+  }
+}
+
 function renderTable() {
+  renderPreview();
   storeButton.disabled = !running;
   updateReserveButton(performance.now());
   growButton.disabled = !running || inTraining() || selectedSlot === null || grownSlots[selectedSlot];
@@ -562,7 +579,7 @@ function createPanWeight(value, index, landed) {
   button.dataset.index = index;
   button.disabled = !running;
   button.setAttribute('aria-label', (running ? 'Снять гирю весом ' : 'Гиря весом ') + value);
-  if (running) button.title = 'Снять гирю';
+  if (running) button.title = 'Перетащи за край чаши или нажми, чтобы снять';
   const weight = createWeight(value);
   if (index === -1) weight.classList.add('weight-base');
   if (landed) weight.classList.add('weight-landed');
@@ -571,6 +588,8 @@ function createPanWeight(value, index, landed) {
 }
 
 function renderPans(landedPan) {
+  cancelDrag();
+  renderPreview();
   pans.forEach((pan) => {
     pan.totalLabel.textContent = pan.total;
     const strip = pan.weightsLabel;
@@ -585,7 +604,7 @@ function renderPans(landedPan) {
 
 function showMoveHint() {
   status.textContent = selectedSlot === null
-    ? (running && !inTraining() ? 'Нажми на гирю на чаше, чтобы снять её.' : '')
+    ? (running && !inTraining() ? 'Вытяни гирю за край чаши, чтобы снять. Наведи на запас, чтобы увидеть суммы.' : '')
     : `На маятнике гиря из запаса, вес ${table[selectedSlot]}.`;
 }
 
@@ -615,6 +634,9 @@ function pauseRound() {
   if (!syncRound(now)) return;
 
   pausedAt = now;
+  cancelDrag();
+  hoveredSlot = null;
+  renderPreview();
   cancelAnimationFrame(frameId);
   updateTimer(now);
   updateRestartButton(now);
@@ -813,7 +835,7 @@ function animateWeightFall(weight, destinationX, destinationY, scale) {
   const dx = destinationX - (source.left + source.width / 2);
   const dy = destinationY - (source.top + source.height / 2);
   const ghost = weight.cloneNode(true);
-  ghost.classList.remove('weight-landed');
+  ghost.classList.remove('weight-landed', 'drag-weight');
   ghost.classList.add('dropping-weight');
   Object.assign(ghost.style, {
     left: `${source.left - field.left - arena.clientLeft}px`,
@@ -836,16 +858,41 @@ function checkBalance(now, landedPan) {
   return true;
 }
 
-function removePanWeight(pan, button) {
+function cancelDrag() {
+  if (!drag) return;
+  const { button, ghost, pointerId } = drag;
+  drag = null;
+  ghost?.remove();
+  button.classList.remove('drag-source');
+  if (button.hasPointerCapture(pointerId)) button.releasePointerCapture(pointerId);
+}
+
+function moveDrag(event) {
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  const { button, x, y } = drag;
+  if (!drag.ghost) {
+    if (Math.hypot(event.clientX - x, event.clientY - y) < 6) return;
+    const ghost = button.firstElementChild.cloneNode(true);
+    ghost.classList.remove('weight-landed');
+    ghost.classList.add('drag-weight');
+    document.body.append(ghost);
+    button.classList.add('drag-source');
+    drag.ghost = ghost;
+  }
+  drag.ghost.style.left = event.clientX + 'px';
+  drag.ghost.style.top = event.clientY + 'px';
+}
+
+function removePanWeight(pan, button, weight = button.firstElementChild) {
   const now = performance.now();
   if (!syncRound(now)) return;
   const index = Number(button.dataset.index);
   const value = index === -1 ? pan.base : pan.weights[index];
   if (!value || !advanceTraining('remove', pan.side)) return;
 
-  const weight = button.firstElementChild;
   const source = weight.getBoundingClientRect();
-  animateWeightFall(weight, source.left + source.width / 2, pan.element.getBoundingClientRect().bottom + 56, 0.85);
+  const bottom = Math.max(source.bottom, pan.element.getBoundingClientRect().bottom);
+  animateWeightFall(weight, source.left + source.width / 2, bottom + 56, 0.85);
   if (index === -1) pan.base = 0;
   else pan.weights.splice(index, 1);
   pan.total -= value;
@@ -1042,6 +1089,14 @@ skipButton.addEventListener('click', () => {
   if (syncRound(now) && previous === incoming) loseWeight(now);
 });
 slots.forEach((slot, index) => {
+  slot.addEventListener('mouseenter', () => {
+    hoveredSlot = index;
+    renderPreview();
+  });
+  slot.addEventListener('mouseleave', () => {
+    hoveredSlot = null;
+    renderPreview();
+  });
   let wasSelected = false;
   slot.addEventListener('click', (event) => {
     // Перед dblclick браузер отправляет два click. Обрабатываем только первый.
@@ -1061,10 +1116,41 @@ slots.forEach((slot, index) => {
     if (selectedSlot === index) growStoredWeight();
   });
 });
+window.addEventListener('blur', cancelDrag);
 allPans.forEach((pan) => {
-  pan.weightsLabel.addEventListener('click', (event) => {
+  const strip = pan.weightsLabel;
+  let draggedButton = null;
+  strip.addEventListener('pointerdown', (event) => {
+    if (drag || !event.isPrimary || event.button !== 0 || !running || pausedAt !== null) return;
+    draggedButton = null;
     const button = event.target.closest('.pan-weight-button');
-    if (button) removePanWeight(pan, button);
+    if (!button) return;
+    button.setPointerCapture(event.pointerId);
+    drag = { button, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  strip.addEventListener('pointermove', moveDrag);
+  strip.addEventListener('pointerup', (event) => {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    moveDrag(event);
+    const { button, ghost } = drag;
+    if (ghost) {
+      // После перетаскивания браузер может отправить ещё и click.
+      draggedButton = button;
+      const rect = pan.element.getBoundingClientRect();
+      const outside = event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom;
+      if (outside) removePanWeight(pan, button, ghost);
+    }
+    cancelDrag();
+  });
+  const abort = (event) => {
+    if (drag?.pointerId === event.pointerId) cancelDrag();
+  };
+  strip.addEventListener('pointercancel', abort);
+  strip.addEventListener('lostpointercapture', abort);
+  strip.addEventListener('click', (event) => {
+    const button = event.target.closest('.pan-weight-button');
+    if (button && (event.detail === 0 || button !== draggedButton)) removePanWeight(pan, button);
   });
 });
 
